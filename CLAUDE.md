@@ -41,6 +41,15 @@ npx expo-doctor    # dependency/config checks
 npx expo export    # confirms iOS, Android and web all bundle
 ```
 
+The web build is hosted on EAS Hosting at https://finance-forecast.expo.app (project `@jfmattos/finance-forecast`); the owner uses it from the iPhone home screen (Safari → Add to Home Screen), so it works with the Mac off. To publish a new version:
+
+```bash
+rm -rf dist && npx expo export --platform web
+npx eas-cli@latest deploy --prod
+```
+
+`public/` holds the custom `index.html` (iOS home-screen meta tags), `manifest.json` and the home-screen icons (still the template icon until the app gets its own). If the production URL answers 404 right after a first deploy, promote it again with `eas deploy:alias --prod --id <deployment id>`.
+
 After adding or renaming a route, start `npx expo start` once before running `tsc`: typed routes are generated into `.expo/types/router.d.ts` by the dev server.
 
 The template's starter screens were moved to `example/` (gitignored, excluded from `tsconfig.json`); the `reset-project` script is gone.
