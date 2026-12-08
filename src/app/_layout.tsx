@@ -4,11 +4,13 @@ import { useEffect } from 'react';
 import { Appearance, Platform } from 'react-native';
 
 import { useTheme } from '@/hooks/use-theme';
+import { useAuth } from '@/store/auth';
 import { useSettings } from '@/store/settings';
 
 export default function RootLayout() {
   const theme = useTheme();
   const { appearance } = useSettings();
+  const { status } = useAuth();
 
   useEffect(() => {
     // Makes native parts (sheets, alerts, the keyboard) follow the Appearance setting too
@@ -24,19 +26,30 @@ export default function RootLayout() {
   return (
     <ThemeProvider value={navTheme}>
       <StatusBar style={theme.scheme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShadowVisible: false, headerTintColor: theme.accent, headerTitleStyle: { color: theme.text } }}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        {/* Standard modals, not formSheets: scrolling inside a formSheet didn't work on iOS */}
-        <Stack.Screen name="day/[date]" options={{ presentation: 'modal', headerShown: false }} />
-        <Stack.Screen name="entry" options={{ presentation: 'modal', headerShown: false }} />
-        <Stack.Screen name="daily-cost" options={{ title: 'Daily cost', headerBackTitle: 'Menu' }} />
-        <Stack.Screen name="savings" options={{ title: 'Savings', headerBackTitle: 'Menu' }} />
-        <Stack.Screen name="tags" options={{ title: 'Tags', headerBackTitle: 'Menu' }} />
-        <Stack.Screen name="currency" options={{ title: 'Currency', headerBackTitle: 'Menu' }} />
-        <Stack.Screen name="balance-range" options={{ title: 'Balance range', headerBackTitle: 'Menu' }} />
-        <Stack.Screen name="appearance" options={{ title: 'Appearance', headerBackTitle: 'Menu' }} />
-        <Stack.Screen name="year/[card]" options={{ title: '', headerBackTitle: 'Totals' }} />
-      </Stack>
+      {/* Wait for the saved session before choosing, so a signed-in person never sees sign-in flash */}
+      {status !== 'loading' && (
+        <Stack screenOptions={{ headerShadowVisible: false, headerTintColor: theme.accent, headerTitleStyle: { color: theme.text } }}>
+          {/* Login is required: every screen but sign-in needs a session, and flipping a guard sends
+              the person to the other group, clearing the history behind them */}
+          <Stack.Protected guard={status === 'signed-in'}>
+            <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+            {/* Standard modals, not formSheets: scrolling inside a formSheet didn't work on iOS */}
+            <Stack.Screen name="day/[date]" options={{ presentation: 'modal', headerShown: false }} />
+            <Stack.Screen name="entry" options={{ presentation: 'modal', headerShown: false }} />
+            <Stack.Screen name="daily-cost" options={{ title: 'Daily cost', headerBackTitle: 'Menu' }} />
+            <Stack.Screen name="savings" options={{ title: 'Savings', headerBackTitle: 'Menu' }} />
+            <Stack.Screen name="tags" options={{ title: 'Tags', headerBackTitle: 'Menu' }} />
+            <Stack.Screen name="currency" options={{ title: 'Currency', headerBackTitle: 'Menu' }} />
+            <Stack.Screen name="balance-range" options={{ title: 'Balance range', headerBackTitle: 'Menu' }} />
+            <Stack.Screen name="appearance" options={{ title: 'Appearance', headerBackTitle: 'Menu' }} />
+            <Stack.Screen name="account" options={{ title: 'Account', headerBackTitle: 'Menu' }} />
+            <Stack.Screen name="year/[card]" options={{ title: '', headerBackTitle: 'Totals' }} />
+          </Stack.Protected>
+          <Stack.Protected guard={status === 'signed-out'}>
+            <Stack.Screen name="sign-in" options={{ headerShown: false, animation: 'fade' }} />
+          </Stack.Protected>
+        </Stack>
+      )}
     </ThemeProvider>
   );
 }

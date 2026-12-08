@@ -8,6 +8,7 @@ import { AmberColors, RangeColors, Spacing } from '@/constants/theme';
 import { useCurrency, useMoney, useToday } from '@/hooks/use-ledger';
 import { typeColors, useTheme } from '@/hooks/use-theme';
 import { parts } from '@/lib/dates';
+import { useAuth } from '@/store/auth';
 import { useEntries } from '@/store/entries';
 import { useMonthlyDailyCost } from '@/store/expected';
 import { useSettings } from '@/store/settings';
@@ -23,6 +24,7 @@ export default function MenuScreen() {
   const daily = useMonthlyDailyCost();
   const tags = useTags();
   const entries = useEntries();
+  const { email } = useAuth();
   const year = parts(useToday()).year;
   const saved = entries.filter((e) => e.type === 'savings' && e.date.startsWith(`${year}-`)).reduce((s, e) => s + e.amount, 0);
   const symbol = money(0).replace(/[\d.,\s]/g, '');
@@ -68,20 +70,15 @@ export default function MenuScreen() {
           </Card>
         </View>
 
-        <View style={[styles.soon, { borderColor: theme.border }]}>
-          <IconChip name="cloud" soft={theme.subtle} strong={theme.textMuted} />
-          <Text variant="bodyBold" color="textSecondary" style={{ flex: 1 }}>
-            Account & sync
-          </Text>
-          <View style={[styles.badge, { backgroundColor: theme.subtle }]}>
-            <Text variant="smallBold" color="textMuted" style={{ fontSize: 11 }}>
-              SOON
-            </Text>
-          </View>
+        <View>
+          <SectionTitle>Account</SectionTitle>
+          <Card>
+            <Row href="/account" icon="person" chip={[theme.accentSoft, theme.accent]} title={email ?? 'Account'} first />
+          </Card>
         </View>
 
         <Text variant="small" color="textMuted" style={{ textAlign: 'center' }}>
-          Finance App · prototype
+          Finance App
         </Text>
       </ScrollView>
     </SafeAreaView>
@@ -126,6 +123,4 @@ const styles = StyleSheet.create({
   title: { paddingHorizontal: Spacing.four, paddingTop: 12, paddingBottom: 12 },
   body: { paddingHorizontal: Spacing.four, paddingBottom: 24, gap: 16 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12 },
-  soon: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 22, borderWidth: 1.5, borderStyle: 'dashed' },
-  badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 },
 });
