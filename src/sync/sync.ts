@@ -8,7 +8,7 @@ import { replaceExpected } from '@/store/expected';
 import { DEFAULT_SETTINGS, replaceSettings } from '@/store/settings';
 import { replaceTags } from '@/store/tags';
 
-import { clearOutbox, getOutbox, markAll, pendingCount, subscribeOutbox, withoutTracking } from './outbox';
+import { clearOutbox, getOutbox, pendingCount, subscribeOutbox, withoutTracking } from './outbox';
 import { getSyncMeta, pull, setSyncMeta } from './pull';
 import { push } from './push';
 
@@ -50,15 +50,13 @@ function schedule(delay: number, { pull: withPull = false } = {}) {
 }
 
 /**
- * The first time an account syncs on this device, everything already here is uploaded to it:
- * that's how entries made before login existed reach the account. Data left by a different
- * account is never uploaded; it's cleared instead (signing out normally clears it already).
+ * The first time an account syncs on this device, the device starts empty and downloads only
+ * that account's records: a new account starts from zero, and data left on the device (from
+ * another account, or from before login existed) never reaches it.
  */
 function adopt(userId: string) {
-  const owner = getSyncMeta().userId;
-  if (owner === userId) return;
-  if (owner !== null) clearLocalData();
-  markAll();
+  if (getSyncMeta().userId === userId) return;
+  clearLocalData();
   setSyncMeta({ userId, cursors: {} });
 }
 

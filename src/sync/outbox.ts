@@ -60,16 +60,6 @@ function mark(table: TableName, keys: Iterable<string>) {
   if (seq !== outbox.seq) store.set({ changes: { ...outbox.changes, [table]: marked }, seq });
 }
 
-/**
- * Marks every record on this device to upload. Runs the first time an account signs in on a
- * device, so what was entered before signing in (or before sync existed) reaches the account.
- */
-export function markAll() {
-  for (const c of COLLECTIONS) {
-    if (c.uploadOnFirstSignIn()) mark(c.table, c.read().keys());
-  }
-}
-
 // ---------------------------------------------------------------------------
 // Change tracking
 // ---------------------------------------------------------------------------

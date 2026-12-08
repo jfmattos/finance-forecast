@@ -32,8 +32,6 @@ export type Collection<T extends TableName = TableName, Item = unknown> = {
   keyOf(row: Row<T>): string;
   /** Applies downloaded rows to the local store, skipping the keys in `skip` */
   apply(rows: Row<T>[], skip: (key: string) => boolean): void;
-  /** Whether the first upload from this device includes this collection's records */
-  uploadOnFirstSignIn(): boolean;
 };
 
 const iso = (ms: number) => new Date(ms).toISOString();
@@ -104,7 +102,6 @@ const entries: Collection<'entries', Entry> = {
     );
     if (next) replaceEntries([...next.values()]);
   },
-  uploadOnFirstSignIn: () => true,
 };
 
 const expected: Collection<'expected_expenses', ExpectedExpense> = {
@@ -125,7 +122,6 @@ const expected: Collection<'expected_expenses', ExpectedExpense> = {
     );
     if (next) replaceExpected([...next.values()]);
   },
-  uploadOnFirstSignIn: () => true,
 };
 
 const tags: Collection<'tags', string> = {
@@ -149,7 +145,6 @@ const tags: Collection<'tags', string> = {
     );
     if (next) replaceTags([...next.values()]);
   },
-  uploadOnFirstSignIn: () => true,
 };
 
 /** Savings goals live in the settings store, but sync one row per year */
@@ -174,7 +169,6 @@ const savingsGoals: Collection<'savings_goals', number> = {
     }
     if (changed) replaceSettings({ ...getSettings(), savingsGoals: goals });
   },
-  uploadOnFirstSignIn: () => true,
 };
 
 /** Currency, balance ranges and appearance: one row per person */
@@ -207,8 +201,6 @@ const settings: Collection<'settings', SettingsFields> = {
     const fields = (s: Settings) => JSON.stringify([s.currency, s.limits, s.appearance]);
     if (fields(next) !== fields(current)) replaceSettings(next);
   },
-  // A device that never changed its settings mustn't overwrite the account's with defaults
-  uploadOnFirstSignIn: () => getSettings().updatedAt > 0,
 };
 
 /** In upload and download order; none of the tables references another, so any order works */
