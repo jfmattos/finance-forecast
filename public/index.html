@@ -10,7 +10,9 @@
     <!-- Added to the iPhone home screen, the app opens full screen like an app -->
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- "default" keeps the status bar in its own strip above the app. "black-translucent" drew
+         the app under it, and the safe-area inset didn't reach the app, so buttons sat under the clock -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Finance App" />
     <meta name="theme-color" content="#F4F5F7" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0E1014" media="(prefers-color-scheme: dark)" />

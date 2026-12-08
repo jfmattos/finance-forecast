@@ -48,7 +48,7 @@ rm -rf dist && npx expo export --platform web
 npx eas-cli@latest deploy --prod
 ```
 
-`public/` holds the custom `index.html` (iOS home-screen meta tags), `manifest.json` and the home-screen icons (still the template icon until the app gets its own). If the production URL answers 404 right after a first deploy, promote it again with `eas deploy:alias --prod --id <deployment id>`.
+`public/` holds the custom `index.html` (iOS home-screen meta tags), `manifest.json` and the home-screen icons (still the template icon until the app gets its own). `deploy --prod` sometimes leaves the production URL on the previous version (or 404 on a first deploy): check it with `curl`, and if it is stale promote the new deployment with `eas deploy:alias --prod --id <deployment id>` (the id is the part after `--` in the deployment URL).
 
 After adding or renaming a route, start `npx expo start` once before running `tsc`: typed routes are generated into `.expo/types/router.d.ts` by the dev server.
 
