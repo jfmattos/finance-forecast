@@ -1,5 +1,5 @@
 import { router, Tabs } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/ui';
@@ -57,7 +57,8 @@ function TabBar({
     <View
       style={[
         styles.bar,
-        { backgroundColor: theme.card, borderTopColor: theme.border, paddingBottom: Math.max(insets.bottom, 10) },
+        { backgroundColor: theme.card, borderTopColor: theme.border },
+        Platform.OS === 'web' ? webEdges : { paddingBottom: Math.max(insets.bottom, 10) },
       ]}>
       {tab(TABS[0])}
       {tab(TABS[1])}
@@ -75,6 +76,13 @@ function TabBar({
     </View>
   );
 }
+
+/* On the web the safe-area insets reach React as 0 in the home-screen app, so the bar asks CSS for them
+   directly; the side padding keeps the first and last tab clear of the screen's rounded corners */
+const webEdges = {
+  paddingBottom: 'max(10px, env(safe-area-inset-bottom))',
+  paddingHorizontal: 14,
+} as unknown as ViewStyle;
 
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', paddingTop: 8, borderTopWidth: StyleSheet.hairlineWidth },
