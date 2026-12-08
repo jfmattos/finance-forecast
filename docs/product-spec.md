@@ -77,6 +77,7 @@ Chosen on 2026-12-08 from three proposals (A, B, C):
 - **Colors from A**: cool grays, a teal accent (#0F7B6C), and type colors: income teal, expense orange #C2410C, card blue #2563EB, daily violet #7C3AED, savings olive #4D7C0F. The balance tints are background/text pairs: ≥2000 #BFE5CC/#0B4426, 1000–2000 #E3F4E8/#1D5A35, 0–1000 #FFF1BF/#5E4500, −500–0 #FCE3E3/#8A1F1F, ≤−500 #F3B4B4/#5C0E0E.
 - No color legend on the main screens; it can live in Settings or behind a "?" icon.
 - Direction B (the summary-first horizon) was rejected.
+- **Font**: the phone's system font (SF Pro on iPhone). Manrope, used in the design proposals, was tried in the app and rejected by the owner on 2026-12-08: the system font looked better.
 
 ## Open questions
 
