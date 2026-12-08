@@ -8,7 +8,15 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Finance App (working name; the owner will pick a brand name later, so the display name in `app.json` is temporary): an Expo app (iOS, Android, web from one codebase) that projects a person's balance day by day, up to a year ahead, from their income, expenses, daily spending allowance and savings. Each person has their own account (login). The product requirements and the decisions made so far are in [docs/product-spec.md](docs/product-spec.md); read it before planning a feature.
 
-Status: planning. The project is the untouched Expo template plus config; the owner will share reference images of every screen, and the architecture comes after them. Don't build screens before the architecture is agreed.
+Status: building the **local prototype** (no login, data on the device). The screen design and the architecture below were agreed with the owner on 2026-12-08; the design direction is recorded in the spec ("Design direction").
+
+## Architecture (agreed)
+
+- **Storage**: local-first, like the Habit Tracker: small module-level stores persisted to `localStorage`, which `expo-sqlite/localStorage/install` provides on iOS and Android. Every record has a UUID `id` and an `updatedAt`, so a Supabase sync outbox can be added later without a migration.
+- **Data**: an entry has a `type` (income, expense, daily, savings, card), a positive `amount` in integer cents (the type sets the sign), a description, a `date` (`YYYY-MM-DD`), tags and an optional `seriesId` for monthly repeats. The starting balance is not stored: it is the earliest entry. Expected expenses (the Daily cost list) and settings (currency, the four range limits, appearance, a savings goal per year) are their own stores.
+- **Repeating entries**: a monthly repeat creates one entry per month sharing a `seriesId`. Editing or deleting one asks "only this one" or "this and the following ones".
+- **Logic**: the balance, the daily cost, the Totals cards and money formatting are pure functions in `src/lib/`, covered by unit tests checked against the reference numbers. Screens never compute these themselves.
+- **Routes**: four tabs (Forecast, Balances, Totals, Menu) with a center + button; the day panel and the add/edit entry form are sheets; the Menu pushes its own screens; a Totals card opens its year view.
 
 Product rules:
 
@@ -16,7 +24,7 @@ Product rules:
 - **Functionality from a reference app, identity of its own.** The owner used a paid app with a similar balance horizon. Reuse ideas and flows, never its name, logo or exact visual design.
 - **Real financial data stays out of the repo.** Use sample values in code, seeds and screenshots.
 
-Code, comments and commit messages are in English. The language of the app's UI copy is not decided yet (the owner and the reference screens are Brazilian; money is BRL): ask before writing user-facing text.
+Code, comments, commit messages and the app's UI copy are all in English. The currency is the person's choice (BRL, USD, EUR and others): never hardcode a currency symbol or format; format amounts from the chosen currency. The reference screens are Brazilian, in BRL.
 
 The project tracks the Expo SDK that the App Store build of Expo Go runs, currently **SDK 58**. Expo Go on iOS only runs the latest SDK, so when it moves on, the project must be upgraded too. Use the v58 docs (`https://docs.expo.dev/versions/v58.0.0/`).
 

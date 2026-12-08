@@ -41,3 +41,6 @@ example
 # generated native folders
 /ios
 /android
+
+# reference screenshots of another app: kept on this machine only
+/docs/reference/
