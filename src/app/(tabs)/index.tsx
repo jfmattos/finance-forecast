@@ -44,6 +44,7 @@ export default function ForecastScreen() {
           ]}
           value={view}
           onChange={setView}
+          style={{ width: 176 }}
         />
       </View>
       {view === 'calendar' ? <CalendarView {...horizon} /> : <TableView {...horizon} />}
@@ -120,14 +121,22 @@ function TableView({ months, byDate, todayDate }: { months: Month[]; byDate: Map
   const theme = useTheme();
   const range = useRangeColor();
   const current = parts(todayDate);
+  // Size the 31 rows to the space left on screen, so a whole month shows without scrolling
+  const [rowHeight, setRowHeight] = useState(26);
+  const fit = (height: number) => {
+    const chrome = styles.list.paddingBottom + 2 * TABLE_PADDING + styles.tableHead.height + styles.tableHead.marginBottom;
+    setRowHeight(Math.max(17, Math.min(26, Math.floor((height - chrome) / 31))));
+  };
+  const box = { height: rowHeight, justifyContent: 'center' as const };
+  const fontSize = rowHeight < 21 ? 11 : 12;
 
   return (
-    <ScrollView contentContainerStyle={styles.list}>
-      <Card style={{ padding: 10, flexDirection: 'row' }}>
+    <ScrollView contentContainerStyle={styles.list} onLayout={(e) => fit(e.nativeEvent.layout.height)}>
+      <Card style={{ padding: TABLE_PADDING, flexDirection: 'row' }}>
         <View style={{ width: 26 }}>
           <View style={styles.tableHead} />
           {Array.from({ length: 31 }, (_, i) => (
-            <View key={i} style={styles.tableCellBox}>
+            <View key={i} style={box}>
               <Text variant="smallBold" color="textMuted" style={[{ fontSize: 11 }, tabular]}>
                 {i + 1}
               </Text>
@@ -148,16 +157,16 @@ function TableView({ months, byDate, todayDate }: { months: Month[]; byDate: Map
                   </Text>
                 </View>
                 {Array.from({ length: 31 }, (_, i) => {
-                  if (i + 1 > daysInMonth(m.year, m.month)) return <View key={i} style={styles.tableCellBox} />;
+                  if (i + 1 > daysInMonth(m.year, m.month)) return <View key={i} style={box} />;
                   const date = makeDate(m.year, m.month, i + 1);
                   const balance = byDate.get(date)?.balance ?? 0;
                   const [bg, fg] = range(balance);
                   return (
-                    <View key={i} style={styles.tableCellBox}>
+                    <View key={i} style={box}>
                       <Pressable
                         onPress={() => openDay(date)}
-                        style={[styles.tableCell, { backgroundColor: bg }, date === todayDate && { borderWidth: 2, borderColor: theme.text }]}>
-                        <Text style={[{ fontSize: 12, fontWeight: '700', color: fg }, tabular]}>{formatShort(balance)}</Text>
+                        style={[styles.tableCell, { height: rowHeight - 3, backgroundColor: bg }, date === todayDate && { borderWidth: 2, borderColor: theme.text }]}>
+                        <Text style={[{ fontSize, fontWeight: '700', color: fg }, tabular]}>{formatShort(balance)}</Text>
                       </Pressable>
                     </View>
                   );
@@ -171,6 +180,8 @@ function TableView({ months, byDate, todayDate }: { months: Month[]; byDate: Map
   );
 }
 
+const TABLE_PADDING = 10;
+
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.four, paddingTop: 12, paddingBottom: 8 },
   list: { paddingHorizontal: Spacing.four, paddingBottom: 24, gap: 14 },
@@ -179,6 +190,5 @@ const styles = StyleSheet.create({
   weekday: { flex: 1, textAlign: 'center', fontSize: 10 },
   cell: { flex: 1, height: 42, borderRadius: 8, paddingHorizontal: 4, paddingVertical: 3, justifyContent: 'space-between' },
   tableHead: { height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-  tableCellBox: { height: 26, justifyContent: 'center' },
-  tableCell: { height: 23, borderRadius: 7, alignItems: 'flex-end', justifyContent: 'center', paddingHorizontal: 8 },
+  tableCell: { borderRadius: 7, alignItems: 'flex-end', justifyContent: 'center', paddingHorizontal: 8 },
 });
