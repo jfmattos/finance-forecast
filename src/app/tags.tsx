@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { Button, Card, Icon, PressableRow, Text } from '@/components/ui';
+import { Button, Card, Icon, Input, PressableRow, Text } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { confirmAction } from '@/lib/confirm';
@@ -40,7 +40,7 @@ export default function TagsScreen() {
       keyboardShouldPersistTaps="handled">
       {editing !== null && (
         <Card style={{ padding: 14, gap: 10 }}>
-          <TextInput
+          <Input
             value={text}
             onChangeText={setText}
             onSubmitEditing={save}

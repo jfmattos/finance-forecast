@@ -6,13 +6,12 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
   type TextInputProps,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Card, Icon, Text } from '@/components/ui';
+import { Card, Icon, Input, Text } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { MIN_PASSWORD_LENGTH, signIn, signUp } from '@/lib/account';
@@ -92,7 +91,7 @@ export default function SignInScreen() {
           </View>
 
           <View style={{ gap: Spacing.two }}>
-            <TextInput
+            <Input
               {...field}
               value={email}
               onChangeText={setEmail}
@@ -104,7 +103,7 @@ export default function SignInScreen() {
               textContentType="emailAddress"
               returnKeyType="next"
             />
-            <TextInput
+            <Input
               {...field}
               value={password}
               onChangeText={setPassword}

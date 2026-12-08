@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { StyleSheet, TextInput, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { Text } from '@/components/ui';
+import { Input, Text } from '@/components/ui';
 import { useCurrency, useMoney } from '@/hooks/use-ledger';
 import { useTheme } from '@/hooks/use-theme';
 import { formatPlain, parseMoney } from '@/lib/money';
@@ -42,7 +42,7 @@ export function MoneyInput({
       <Text variant="small" color="textMuted">
         {symbol}
       </Text>
-      <TextInput
+      <Input
         value={text}
         onChangeText={setText}
         onBlur={commit}

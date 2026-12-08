@@ -1,10 +1,10 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DatePickerGrid } from '@/components/month-grid';
-import { Button, Card, Icon, RoundButton, Segmented, Text, TypeChip } from '@/components/ui';
+import { Button, Card, Icon, Input, RoundButton, Segmented, Text, TypeChip } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useCurrency, useMoney, useToday } from '@/hooks/use-ledger';
 import { typeColors, useTheme } from '@/hooks/use-theme';
@@ -124,7 +124,7 @@ export default function EntryScreen() {
           <Text variant="smallBold" color="textSecondary">
             Amount
           </Text>
-          <TextInput
+          <Input
             value={amountText}
             onChangeText={setAmountText}
             placeholder={formatPlain(0, currency)}
@@ -170,7 +170,7 @@ export default function EntryScreen() {
         </Field>
 
         <Field label="Description">
-          <TextInput
+          <Input
             value={description}
             onChangeText={setDescription}
             placeholder="e.g. Phone plan"
@@ -260,7 +260,7 @@ export default function EntryScreen() {
                 </Text>
               </Pressable>
             ) : (
-              <TextInput
+              <Input
                 value={newTag}
                 onChangeText={setNewTag}
                 onSubmitEditing={commitTag}

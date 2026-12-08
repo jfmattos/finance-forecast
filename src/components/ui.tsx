@@ -4,14 +4,17 @@ import {
   Pressable,
   StyleSheet,
   Text as RNText,
+  TextInput,
   View,
   type PressableProps,
   type StyleProp,
+  type TextInputProps,
   type TextProps as RNTextProps,
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
 
+import { withFont } from '@/constants/fonts';
 import { Radius, Spacing, type Theme } from '@/constants/theme';
 import { typeColors, useTheme } from '@/hooks/use-theme';
 import type { EntryType } from '@/lib/types';
@@ -39,7 +42,12 @@ type TextProps = RNTextProps & {
 export function Text({ variant = 'body', color = 'text', style, ...rest }: TextProps) {
   const theme = useTheme();
   const resolved = color in theme ? (theme[color as keyof Theme] as string) : color;
-  return <RNText style={[{ color: resolved }, textStyles[variant], style]} {...rest} />;
+  return <RNText style={withFont([{ color: resolved }, textStyles[variant], style])} {...rest} />;
+}
+
+/** A text field in the app's font; the style's fontWeight picks the face (600 when unset) */
+export function Input({ style, ...rest }: TextInputProps) {
+  return <TextInput style={withFont([{ fontWeight: '600' }, style])} {...rest} />;
 }
 
 // ---------- Icons: SF Symbols on iOS, Material Symbols on Android and web
@@ -118,7 +126,7 @@ export function TypeChip({
         { width: size, height: size, borderRadius: size * 0.32, backgroundColor: dashed ? theme.card : c.soft },
         dashed && { borderWidth: 1.5, borderStyle: 'dashed', borderColor: c.strong },
       ]}>
-      <RNText style={{ color: c.strong, fontWeight: '800', fontSize: size * 0.36 }}>{c.letter}</RNText>
+      <RNText style={withFont({ color: c.strong, fontWeight: '800', fontSize: size * 0.36 })}>{c.letter}</RNText>
     </View>
   );
 }
@@ -169,7 +177,7 @@ export function Button({
         style,
       ]}>
       {icon && <Icon name={icon} size={18} color={fg} />}
-      <RNText style={{ color: fg, fontWeight: '800', fontSize: 15 }}>{label}</RNText>
+      <RNText style={withFont({ color: fg, fontWeight: '800', fontSize: 15 })}>{label}</RNText>
     </Pressable>
   );
 }
@@ -221,7 +229,7 @@ export function Segmented<T extends string>({
             onPress={() => onChange(o.value)}
             accessibilityState={{ selected: on }}
             style={[styles.segment, on && { backgroundColor: theme.card }]}>
-            <RNText style={{ fontSize: 13, fontWeight: on ? '700' : '600', color: on ? theme.text : theme.textSecondary }}>
+            <RNText style={withFont({ fontSize: 13, fontWeight: on ? '700' : '600', color: on ? theme.text : theme.textSecondary })}>
               {o.label}
             </RNText>
           </Pressable>

@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { Button, Card, IconChip, SectionTitle, Text } from '@/components/ui';
+import { Button, Card, IconChip, Input, SectionTitle, Text } from '@/components/ui';
 import { Radius, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { changePassword, MIN_PASSWORD_LENGTH, signOut } from '@/lib/account';
@@ -68,7 +68,7 @@ export default function AccountScreen() {
       <View>
         <SectionTitle>Change password</SectionTitle>
         <Card style={{ padding: 12, gap: 10 }}>
-          <TextInput
+          <Input
             value={password}
             onChangeText={(text) => {
               setPassword(text);

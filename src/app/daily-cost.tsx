@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { MoneyInput } from '@/components/money-input';
-import { Button, Card, Icon, IconChip, PressableRow, SectionTitle, Text } from '@/components/ui';
+import { Button, Card, Icon, IconChip, Input, PressableRow, SectionTitle, Text } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useMoney, useToday } from '@/hooks/use-ledger';
 import { typeColors, useTheme } from '@/hooks/use-theme';
@@ -99,7 +99,7 @@ function Editor({ item, onDone }: { item: ExpectedExpense | null; onDone: () => 
   return (
     <Card style={{ padding: 14, gap: 10 }}>
       <Text variant="bodyBold">{item ? 'Edit expense' : 'New expected expense'}</Text>
-      <TextInput
+      <Input
         value={name}
         onChangeText={setName}
         placeholder="Name, e.g. Groceries"

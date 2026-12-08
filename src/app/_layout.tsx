@@ -1,17 +1,30 @@
+import { useFonts } from 'expo-font';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Appearance, Platform } from 'react-native';
 
+import { FONT_FILES, fontFamily } from '@/constants/fonts';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/store/auth';
 import { useSettings } from '@/store/settings';
 import { startSync } from '@/sync/sync';
 
+// Keep the splash screen up until the fonts and the saved session are ready
+SplashScreen.preventAutoHideAsync();
+
 export default function RootLayout() {
   const theme = useTheme();
   const { appearance } = useSettings();
   const { status } = useAuth();
+  // Bundled with the app, so this is quick and works offline; if it ever fails, the system font is used
+  const [fontsLoaded, fontError] = useFonts(FONT_FILES);
+  const ready = (fontsLoaded || !!fontError) && status !== 'loading';
+
+  useEffect(() => {
+    if (ready) SplashScreen.hideAsync();
+  }, [ready]);
 
   useEffect(() => {
     // Makes native parts (sheets, alerts, the keyboard) follow the Appearance setting too
@@ -31,8 +44,8 @@ export default function RootLayout() {
     <ThemeProvider value={navTheme}>
       <StatusBar style={theme.scheme === 'dark' ? 'light' : 'dark'} />
       {/* Wait for the saved session before choosing, so a signed-in person never sees sign-in flash */}
-      {status !== 'loading' && (
-        <Stack screenOptions={{ headerShadowVisible: false, headerTintColor: theme.accent, headerTitleStyle: { color: theme.text } }}>
+      {ready && (
+        <Stack screenOptions={{ headerShadowVisible: false, headerTintColor: theme.accent, headerTitleStyle: { color: theme.text, fontFamily: fontFamily('700') }, headerBackTitleStyle: { fontFamily: fontFamily('600') } }}>
           {/* Login is required: every screen but sign-in needs a session, and flipping a guard sends
               the person to the other group, clearing the history behind them */}
           <Stack.Protected guard={status === 'signed-in'}>

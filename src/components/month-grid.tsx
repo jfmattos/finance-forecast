@@ -1,5 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { withFont } from '@/constants/fonts';
+
 import { daysInMonth, makeDate, weekday } from '@/lib/dates';
 import type { ISODate } from '@/lib/types';
 
@@ -41,7 +43,7 @@ export function DatePickerGrid({
     <View style={{ gap: 4 }}>
       <View style={styles.row}>
         {WEEKDAYS.map((w, i) => (
-          <Text key={i} style={[styles.weekday, { color: colors.muted }]}>
+          <Text key={i} style={withFont([styles.weekday, { color: colors.muted }])}>
             {w}
           </Text>
         ))}
@@ -56,7 +58,7 @@ export function DatePickerGrid({
                 disabled={!c}
                 onPress={() => c && onSelect(c.date)}
                 style={[styles.day, on && { backgroundColor: colors.accent }]}>
-                <Text style={{ color: on ? colors.onAccent : colors.text, fontWeight: on ? '800' : '600', fontSize: 14 }}>
+                <Text style={withFont({ color: on ? colors.onAccent : colors.text, fontWeight: on ? '800' : '600', fontSize: 14 })}>
                   {c?.day ?? ''}
                 </Text>
               </Pressable>

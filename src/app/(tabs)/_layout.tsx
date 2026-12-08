@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName } from '@/components/ui';
+import { withFont } from '@/constants/fonts';
 import { useTheme } from '@/hooks/use-theme';
 
 const TABS: { name: string; label: string; icon: IconName }[] = [
@@ -48,7 +49,7 @@ function TabBar({
         accessibilityState={{ selected: on }}
         style={styles.tab}>
         <Icon name={t.icon} size={24} color={color} />
-        <Text style={[styles.label, { color, fontWeight: on ? '700' : '500' }]}>{t.label}</Text>
+        <Text style={withFont([styles.label, { color, fontWeight: on ? '700' : '500' }])}>{t.label}</Text>
       </Pressable>
     );
   };
