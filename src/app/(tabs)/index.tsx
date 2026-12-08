@@ -5,15 +5,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { monthCells, weeks, WEEKDAYS } from '@/components/month-grid';
 import { StartingBalanceHint } from '@/components/starting-balance-hint';
-import { Card, Segmented, Text, tabular } from '@/components/ui';
+import { Card, RoundButton, Segmented, Text, TypeChip, tabular } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useDays, useMoney, useToday } from '@/hooks/use-ledger';
 import { useRangeColor, useTheme } from '@/hooks/use-theme';
-import type { Day } from '@/lib/balance';
+import { emptySums, type Day, type DaySums } from '@/lib/balance';
 import { addMonths, daysInMonth, makeDate, parts } from '@/lib/dates';
 import { MONTHS, MONTHS_SHORT } from '@/lib/labels';
 import { formatShort } from '@/lib/money';
-import type { ISODate } from '@/lib/types';
+import type { EntryType, ISODate } from '@/lib/types';
 
 const MONTH_COUNT = 12;
 
@@ -119,70 +119,121 @@ function CalendarView({ months, byDate, todayDate }: { months: Month[]; byDate: 
   );
 }
 
+/** The columns after the day, in the order of the entry types */
+const COLUMNS: EntryType[] = ['income', 'expense', 'daily', 'savings', 'card'];
+
+/** What a day's column shows: the Daily column adds the daily cost still to come */
+function columnValue(day: DaySums, type: EntryType) {
+  return type === 'daily' ? day.daily + day.forecast : day[type];
+}
+
+/** One month at a time: each day's movements by type, then the balance at the end of the day */
 function TableView({ months, byDate, todayDate }: { months: Month[]; byDate: Map<ISODate, Day>; todayDate: ISODate }) {
   const theme = useTheme();
+  const money = useMoney();
   const range = useRangeColor();
-  const current = parts(todayDate);
-  // Size the 31 rows to the space left on screen, so a whole month shows without scrolling
-  const [rowHeight, setRowHeight] = useState(26);
+  const [index, setIndex] = useState(0);
+  const m = months[index];
+  const length = daysInMonth(m.year, m.month);
+  const days = Array.from({ length }, (_, i) => byDate.get(makeDate(m.year, m.month, i + 1)));
+  const totals = emptySums();
+  for (const d of days) if (d) for (const k of Object.keys(totals) as (keyof DaySums)[]) totals[k] += d[k];
+  const end = days[length - 1];
+
+  // Size the rows to the space left on screen, so a whole month and its totals show without scrolling
+  const [rowHeight, setRowHeight] = useState(24);
   const fit = (height: number) => {
-    const chrome = styles.list.paddingBottom + 2 * TABLE_PADDING + styles.tableHead.height + styles.tableHead.marginBottom;
-    setRowHeight(Math.max(18, Math.min(28, (height - chrome) / 31)));
+    const chrome = styles.list.paddingBottom + 2 * TABLE_PADDING + NAV_HEIGHT + HEAD_HEIGHT + TOTAL_GAP;
+    setRowHeight(Math.max(18, Math.min(28, (height - chrome) / 32)));
   };
-  const box = { height: rowHeight, justifyContent: 'center' as const };
-  const fontSize = rowHeight < 20 ? 12 : 13;
+  const fontSize = rowHeight < 21 ? 11 : 12;
+
+  const row = (
+    key: string,
+    label: string,
+    values: DaySums | undefined,
+    balance: number | undefined,
+    { today = false, total = false, date }: { today?: boolean; total?: boolean; date?: ISODate } = {},
+  ) => {
+    const [bg, fg] = range(balance ?? 0);
+    const weight = total ? '800' : '600';
+    const content = (
+      <>
+        <Text style={[styles.dayCol, { fontSize, fontWeight: total || today ? '800' : '600', color: today ? theme.accent : theme.textMuted }]}>{label}</Text>
+        {COLUMNS.map((type) => {
+          const value = values ? columnValue(values, type) : 0;
+          // Only the daily cost still to come: shown lighter, as a projection
+          const projected = type === 'daily' && !total && values !== undefined && values.daily === 0;
+          return (
+            <Text
+              key={type}
+              numberOfLines={1}
+              style={[styles.valueCol, tabular, { fontSize, fontWeight: weight, color: projected ? theme.textMuted : theme.text }]}>
+              {value ? formatShort(value) : ''}
+            </Text>
+          );
+        })}
+        <View style={[styles.balanceCol, { height: rowHeight - 3, backgroundColor: bg }]}>
+          <Text numberOfLines={1} style={[tabular, { fontSize, fontWeight: '700', color: fg }]}>
+            {formatShort(balance ?? 0)}
+          </Text>
+        </View>
+      </>
+    );
+    const rowStyle = [styles.row, { height: rowHeight }, today && { backgroundColor: theme.subtle }];
+    if (!date) return <View key={key} style={[rowStyle, styles.totalRow, { borderTopColor: theme.border }]}>{content}</View>;
+    return (
+      <Pressable
+        key={key}
+        onPress={() => openDay(date)}
+        accessibilityLabel={`${MONTHS_SHORT[m.month - 1]} ${label}, ${money(balance ?? 0)}`}
+        style={({ pressed }) => [rowStyle, pressed && { opacity: 0.6 }]}>
+        {content}
+      </Pressable>
+    );
+  };
 
   return (
     <ScrollView contentContainerStyle={styles.list} onLayout={(e) => fit(e.nativeEvent.layout.height)}>
-      <Card style={{ padding: TABLE_PADDING, flexDirection: 'row' }}>
-        <View style={{ width: 26 }}>
-          <View style={styles.tableHead} />
-          {Array.from({ length: 31 }, (_, i) => (
-            <View key={i} style={box}>
-              <Text variant="smallBold" color="textMuted" style={[{ fontSize: 11 }, tabular]}>
-                {i + 1}
-              </Text>
+      <Card style={{ padding: TABLE_PADDING }}>
+        <View style={styles.nav}>
+          <RoundButton icon="back" label="Previous month" onPress={() => setIndex(Math.max(0, index - 1))} style={index === 0 && { opacity: 0.3 }} />
+          <Text variant="heading" style={{ fontSize: 16 }}>
+            {MONTHS[m.month - 1]} {m.year}
+          </Text>
+          <RoundButton
+            icon="forward"
+            label="Next month"
+            onPress={() => setIndex(Math.min(months.length - 1, index + 1))}
+            style={index === months.length - 1 && { opacity: 0.3 }}
+          />
+        </View>
+        <View style={[styles.row, { height: HEAD_HEIGHT }]}>
+          <View style={styles.dayCol} />
+          {COLUMNS.map((type) => (
+            <View key={type} style={[styles.valueCol, { alignItems: 'flex-end' }]}>
+              <TypeChip type={type} size={20} />
             </View>
           ))}
+          <Text variant="smallBold" color="textMuted" style={[styles.balanceHead, { fontSize: 11 }]}>
+            Balance
+          </Text>
         </View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          {months.map((m) => {
-            const isCurrent = m.year === current.year && m.month === current.month;
-            return (
-              <View key={`${m.year}-${m.month}`} style={{ width: 78, marginLeft: 3 }}>
-                <View style={[styles.tableHead, { backgroundColor: isCurrent ? theme.accent : theme.subtle }]}>
-                  <Text variant="bodyBold" color={isCurrent ? theme.onAccent : 'text'} style={{ fontSize: 13 }}>
-                    {MONTHS_SHORT[m.month - 1]}
-                  </Text>
-                  <Text variant="small" color={isCurrent ? theme.onAccent : 'textSecondary'} style={{ fontSize: 10 }}>
-                    {m.year}
-                  </Text>
-                </View>
-                {Array.from({ length: 31 }, (_, i) => {
-                  if (i + 1 > daysInMonth(m.year, m.month)) return <View key={i} style={box} />;
-                  const date = makeDate(m.year, m.month, i + 1);
-                  const balance = byDate.get(date)?.balance ?? 0;
-                  const [bg, fg] = range(balance);
-                  return (
-                    <View key={i} style={box}>
-                      <Pressable
-                        onPress={() => openDay(date)}
-                        style={[styles.tableCell, { height: rowHeight - 2, backgroundColor: bg }, date === todayDate && { borderWidth: 2, borderColor: theme.text }]}>
-                        <Text style={[{ fontSize, fontWeight: '700', color: fg }, tabular]}>{formatShort(balance)}</Text>
-                      </Pressable>
-                    </View>
-                  );
-                })}
-              </View>
-            );
-          })}
-        </ScrollView>
+        {days.map((d, i) => {
+          const date = makeDate(m.year, m.month, i + 1);
+          return row(date, String(i + 1), d, d?.balance, { date, today: date === todayDate });
+        })}
+        {row('total', 'Σ', totals, end?.balance, { total: true })}
       </Card>
     </ScrollView>
   );
 }
 
 const TABLE_PADDING = 10;
+const NAV_HEIGHT = 40;
+const HEAD_HEIGHT = 26;
+/** The totals row's border and margin */
+const TOTAL_GAP = 6;
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.four, paddingTop: 12, paddingBottom: 8 },
@@ -191,6 +242,11 @@ const styles = StyleSheet.create({
   weekRow: { flexDirection: 'row', gap: 3 },
   weekday: { flex: 1, textAlign: 'center', fontSize: 10 },
   cell: { flex: 1, height: 42, borderRadius: 8, paddingHorizontal: 4, paddingVertical: 3, justifyContent: 'space-between' },
-  tableHead: { height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
-  tableCell: { borderRadius: 6, alignItems: 'flex-end', justifyContent: 'center', paddingHorizontal: 8 },
+  nav: { height: NAV_HEIGHT, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 2 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 4, borderRadius: 6 },
+  totalRow: { borderTopWidth: 1, marginTop: TOTAL_GAP - 1, borderRadius: 0 },
+  dayCol: { width: 22, textAlign: 'right' },
+  valueCol: { flex: 1, textAlign: 'right' },
+  balanceCol: { width: 62, borderRadius: 6, alignItems: 'flex-end', justifyContent: 'center', paddingHorizontal: 6 },
+  balanceHead: { width: 62, textAlign: 'right', paddingRight: 6 },
 });
