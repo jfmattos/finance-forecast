@@ -61,7 +61,10 @@ A column of icons on the left of the screen leads to:
 ## Build plan
 
 1. **Local prototype first**: no login and no server; data lives on the device, so the owner can test every feature on the iPhone.
-2. Accounts (login) and sync come after the prototype.
+2. Accounts (login) and sync come after the prototype. The owner tested the prototype on the iPhone and approved it on 2026-12-08. Decided then:
+   - **Backend**: a Supabase project of its own, separate from the Habit Tracker's.
+   - **Login**: required, with email and password, like the Habit Tracker.
+   - **What syncs**: everything: entries, the Daily cost list, tags, savings goals and all settings, Appearance included.
 
 Before the prototype, the owner reviews layout and design proposals for the screens.
 
