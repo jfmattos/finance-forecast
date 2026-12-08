@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DayEntries } from '@/components/day-entries';
 import { Button, RoundButton, Text } from '@/components/ui';
+import { SwipePager } from '@/components/swipe-pager';
 import { Spacing } from '@/constants/theme';
 import { useDay, useMoney } from '@/hooks/use-ledger';
 import { useRangeColor, useTheme } from '@/hooks/use-theme';
@@ -37,47 +38,53 @@ export default function DayPanel() {
         <RoundButton icon="close" label="Close" onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={{ borderRadius: 16 }} />
       </View>
 
-      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 24 }]}>
-        <View style={[styles.balance, { backgroundColor: bg }]}>
-          <Text variant="smallBold" color={fg} style={{ fontSize: 13 }}>
-            Balance at end of day
-          </Text>
-          <Text variant="big" color={fg}>
-            {money(day.balance)}
-          </Text>
-          <View style={styles.pair}>
-            <View style={styles.pill}>
-              <Text variant="smallBold" color={fg} style={{ fontSize: 11, opacity: 0.8 }}>
-                Previous day
-              </Text>
-              <Text variant="amount" color={fg} style={{ fontSize: 14 }}>
-                {money(previous.balance)}
-              </Text>
-            </View>
-            <View style={styles.pill}>
-              <Text variant="smallBold" color={fg} style={{ fontSize: 11, opacity: 0.8 }}>
-                This day
-              </Text>
-              <Text variant="amount" color={fg} style={{ fontSize: 14 }}>
-                {dayTotal > 0 ? '+' : ''}
-                {money(dayTotal)}
-              </Text>
+      <SwipePager
+        page={date}
+        onPrevious={() => setDate(addDays(date, -1))}
+        onNext={() => setDate(addDays(date, 1))}
+        style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 24 }]}>
+          <View style={[styles.balance, { backgroundColor: bg }]}>
+            <Text variant="smallBold" color={fg} style={{ fontSize: 13 }}>
+              Balance at end of day
+            </Text>
+            <Text variant="big" color={fg}>
+              {money(day.balance)}
+            </Text>
+            <View style={styles.pair}>
+              <View style={styles.pill}>
+                <Text variant="smallBold" color={fg} style={{ fontSize: 11, opacity: 0.8 }}>
+                  Previous day
+                </Text>
+                <Text variant="amount" color={fg} style={{ fontSize: 14 }}>
+                  {money(previous.balance)}
+                </Text>
+              </View>
+              <View style={styles.pill}>
+                <Text variant="smallBold" color={fg} style={{ fontSize: 11, opacity: 0.8 }}>
+                  This day
+                </Text>
+                <Text variant="amount" color={fg} style={{ fontSize: 14 }}>
+                  {dayTotal > 0 ? '+' : ''}
+                  {money(dayTotal)}
+                </Text>
+              </View>
             </View>
           </View>
-        </View>
 
-        <Text variant="section" color="textSecondary" style={{ marginLeft: 4 }}>
-          Entries
-        </Text>
-        <DayEntries day={day} />
+          <Text variant="section" color="textSecondary" style={{ marginLeft: 4 }}>
+            Entries
+          </Text>
+          <DayEntries day={day} />
 
-        <Button
-          label={`Add entry on ${shortDayLabel(date)}`}
-          icon="add"
-          onPress={() => router.push({ pathname: '/entry', params: { date } })}
-          style={{ marginTop: 8 }}
-        />
-      </ScrollView>
+          <Button
+            label={`Add entry on ${shortDayLabel(date)}`}
+            icon="add"
+            onPress={() => router.push({ pathname: '/entry', params: { date } })}
+            style={{ marginTop: 8 }}
+          />
+        </ScrollView>
+      </SwipePager>
     </View>
   );
 }

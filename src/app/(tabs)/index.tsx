@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { monthCells, weeks, WEEKDAYS } from '@/components/month-grid';
 import { StartingBalanceHint } from '@/components/starting-balance-hint';
 import { Card, RoundButton, Segmented, Text, TypeChip, tabular } from '@/components/ui';
+import { SwipePager } from '@/components/swipe-pager';
 import { Spacing } from '@/constants/theme';
 import { useDays, useMoney, useToday } from '@/hooks/use-ledger';
 import { useRangeColor, useTheme } from '@/hooks/use-theme';
@@ -195,36 +196,41 @@ function TableView({ months, byDate, todayDate }: { months: Month[]; byDate: Map
 
   return (
     <ScrollView contentContainerStyle={styles.list} onLayout={(e) => fit(e.nativeEvent.layout.height)}>
-      <Card style={{ padding: TABLE_PADDING }}>
-        <View style={styles.nav}>
-          <RoundButton icon="back" label="Previous month" onPress={() => setIndex(Math.max(0, index - 1))} style={index === 0 && { opacity: 0.3 }} />
-          <Text variant="heading" style={{ fontSize: 16 }}>
-            {MONTHS[m.month - 1]} {m.year}
-          </Text>
-          <RoundButton
-            icon="forward"
-            label="Next month"
-            onPress={() => setIndex(Math.min(months.length - 1, index + 1))}
-            style={index === months.length - 1 && { opacity: 0.3 }}
-          />
-        </View>
-        <View style={[styles.row, { height: HEAD_HEIGHT }]}>
-          <View style={styles.dayCol} />
-          {COLUMNS.map((type) => (
-            <View key={type} style={[styles.valueCol, { alignItems: 'flex-end' }]}>
-              <TypeChip type={type} size={20} />
-            </View>
-          ))}
-          <Text variant="smallBold" color="textMuted" style={[styles.balanceHead, { fontSize: 11 }]}>
-            Balance
-          </Text>
-        </View>
-        {days.map((d, i) => {
-          const date = makeDate(m.year, m.month, i + 1);
-          return row(date, String(i + 1), d, d?.balance, { date, today: date === todayDate });
-        })}
-        {row('total', 'Σ', totals, end?.balance, { total: true })}
-      </Card>
+      <SwipePager
+        page={index}
+        onPrevious={index > 0 ? () => setIndex(index - 1) : undefined}
+        onNext={index < months.length - 1 ? () => setIndex(index + 1) : undefined}>
+        <Card style={{ padding: TABLE_PADDING }}>
+          <View style={styles.nav}>
+            <RoundButton icon="back" label="Previous month" onPress={() => setIndex(Math.max(0, index - 1))} style={index === 0 && { opacity: 0.3 }} />
+            <Text variant="heading" style={{ fontSize: 16 }}>
+              {MONTHS[m.month - 1]} {m.year}
+            </Text>
+            <RoundButton
+              icon="forward"
+              label="Next month"
+              onPress={() => setIndex(Math.min(months.length - 1, index + 1))}
+              style={index === months.length - 1 && { opacity: 0.3 }}
+            />
+          </View>
+          <View style={[styles.row, { height: HEAD_HEIGHT }]}>
+            <View style={styles.dayCol} />
+            {COLUMNS.map((type) => (
+              <View key={type} style={[styles.valueCol, { alignItems: 'flex-end' }]}>
+                <TypeChip type={type} size={20} />
+              </View>
+            ))}
+            <Text variant="smallBold" color="textMuted" style={[styles.balanceHead, { fontSize: 11 }]}>
+              Balance
+            </Text>
+          </View>
+          {days.map((d, i) => {
+            const date = makeDate(m.year, m.month, i + 1);
+            return row(date, String(i + 1), d, d?.balance, { date, today: date === todayDate });
+          })}
+          {row('total', 'Σ', totals, end?.balance, { total: true })}
+        </Card>
+      </SwipePager>
     </ScrollView>
   );
 }

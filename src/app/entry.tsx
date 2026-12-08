@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DatePickerGrid } from '@/components/month-grid';
 import { Button, Card, Icon, RoundButton, Segmented, Text, TypeChip } from '@/components/ui';
+import { SwipePager } from '@/components/swipe-pager';
 import { Spacing } from '@/constants/theme';
 import { useCurrency, useMoney, useToday } from '@/hooks/use-ledger';
 import { typeColors, useTheme } from '@/hooks/use-theme';
@@ -186,25 +187,30 @@ export default function EntryScreen() {
             <Icon name="calendar" size={18} color={theme.textSecondary} />
           </Pressable>
           {pickingDate && (
-            <Card style={{ padding: 12, marginTop: 8, gap: 8 }}>
-              <View style={styles.inputRow}>
-                <RoundButton icon="back" label="Previous month" onPress={() => shiftPicker(-1)} />
-                <Text variant="bodyBold">
-                  {MONTHS[pickerMonth.month - 1]} {pickerMonth.year}
-                </Text>
-                <RoundButton icon="forward" label="Next month" onPress={() => shiftPicker(1)} />
-              </View>
-              <DatePickerGrid
-                year={pickerMonth.year}
-                month={pickerMonth.month}
-                selected={date}
-                onSelect={(d) => {
-                  setDate(d);
-                  setPickingDate(false);
-                }}
-                colors={{ text: theme.text, muted: theme.textMuted, accent: theme.accent, onAccent: theme.onAccent }}
-              />
-            </Card>
+            <SwipePager
+              page={pickerMonth.year * 12 + pickerMonth.month}
+              onPrevious={() => shiftPicker(-1)}
+              onNext={() => shiftPicker(1)}>
+              <Card style={{ padding: 12, marginTop: 8, gap: 8 }}>
+                <View style={styles.inputRow}>
+                  <RoundButton icon="back" label="Previous month" onPress={() => shiftPicker(-1)} />
+                  <Text variant="bodyBold">
+                    {MONTHS[pickerMonth.month - 1]} {pickerMonth.year}
+                  </Text>
+                  <RoundButton icon="forward" label="Next month" onPress={() => shiftPicker(1)} />
+                </View>
+                <DatePickerGrid
+                  year={pickerMonth.year}
+                  month={pickerMonth.month}
+                  selected={date}
+                  onSelect={(d) => {
+                    setDate(d);
+                    setPickingDate(false);
+                  }}
+                  colors={{ text: theme.text, muted: theme.textMuted, accent: theme.accent, onAccent: theme.onAccent }}
+                />
+              </Card>
+            </SwipePager>
           )}
         </Field>
 

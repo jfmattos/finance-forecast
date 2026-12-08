@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Card, RoundButton, Text } from '@/components/ui';
+import { SwipePager } from '@/components/swipe-pager';
 import { AmberColors, Spacing } from '@/constants/theme';
 import { useMoney, useToday } from '@/hooks/use-ledger';
 import { typeColors, useTheme } from '@/hooks/use-theme';
@@ -59,46 +60,48 @@ export default function YearScreen() {
   return (
     <>
       <Stack.Screen options={{ title: TITLES[card] }} />
-      <ScrollView
-        contentInsetAdjustmentBehavior="automatic"
-        style={{ backgroundColor: theme.background }}
-        contentContainerStyle={styles.body}>
-        <Card style={{ padding: 16, gap: 10 }}>
-          <View style={styles.yearRow}>
-            <Text variant="smallBold" color="textSecondary">
-              {card === 'average' ? `Average in ${year}` : `${year} total`}
-            </Text>
-            <View style={styles.yearPicker}>
-              <RoundButton icon="back" label="Previous year" onPress={() => setYear(year - 1)} />
-              <Text variant="bodyBold">{year}</Text>
-              <RoundButton icon="forward" label="Next year" onPress={() => setYear(year + 1)} />
-            </View>
-          </View>
-          <Text variant="big" color={total < 0 ? theme.negative : 'text'}>
-            {show(total)}
-          </Text>
-        </Card>
-
-        <Card style={{ paddingHorizontal: 14, paddingVertical: 8 }}>
-          {months.map((m) => {
-            const v = value(m);
-            const share = card === 'saved' ? Math.min(1, v) : Math.abs(v) / max;
-            return (
-              <View key={m.month} style={styles.monthRow}>
-                <Text variant="smallBold" style={{ width: 84, fontSize: 13 }}>
-                  {MONTHS[m.month - 1]}
-                </Text>
-                <View style={[styles.track, { backgroundColor: theme.subtle }]}>
-                  <View style={[styles.fill, { width: `${share * 100}%`, backgroundColor: v < 0 ? theme.negative : color }]} />
-                </View>
-                <Text variant="amount" style={{ width: 104, textAlign: 'right', fontSize: 13 }} color={v < 0 ? theme.negative : 'text'}>
-                  {show(v)}
-                </Text>
+      <SwipePager page={year} onPrevious={() => setYear(year - 1)} onNext={() => setYear(year + 1)} style={{ flex: 1 }}>
+        <ScrollView
+          contentInsetAdjustmentBehavior="automatic"
+          style={{ backgroundColor: theme.background }}
+          contentContainerStyle={styles.body}>
+          <Card style={{ padding: 16, gap: 10 }}>
+            <View style={styles.yearRow}>
+              <Text variant="smallBold" color="textSecondary">
+                {card === 'average' ? `Average in ${year}` : `${year} total`}
+              </Text>
+              <View style={styles.yearPicker}>
+                <RoundButton icon="back" label="Previous year" onPress={() => setYear(year - 1)} />
+                <Text variant="bodyBold">{year}</Text>
+                <RoundButton icon="forward" label="Next year" onPress={() => setYear(year + 1)} />
               </View>
-            );
-          })}
-        </Card>
-      </ScrollView>
+            </View>
+            <Text variant="big" color={total < 0 ? theme.negative : 'text'}>
+              {show(total)}
+            </Text>
+          </Card>
+
+          <Card style={{ paddingHorizontal: 14, paddingVertical: 8 }}>
+            {months.map((m) => {
+              const v = value(m);
+              const share = card === 'saved' ? Math.min(1, v) : Math.abs(v) / max;
+              return (
+                <View key={m.month} style={styles.monthRow}>
+                  <Text variant="smallBold" style={{ width: 84, fontSize: 13 }}>
+                    {MONTHS[m.month - 1]}
+                  </Text>
+                  <View style={[styles.track, { backgroundColor: theme.subtle }]}>
+                    <View style={[styles.fill, { width: `${share * 100}%`, backgroundColor: v < 0 ? theme.negative : color }]} />
+                  </View>
+                  <Text variant="amount" style={{ width: 104, textAlign: 'right', fontSize: 13 }} color={v < 0 ? theme.negative : 'text'}>
+                    {show(v)}
+                  </Text>
+                </View>
+              );
+            })}
+          </Card>
+        </ScrollView>
+      </SwipePager>
     </>
   );
 }

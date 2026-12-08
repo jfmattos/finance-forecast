@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { DayEntries } from '@/components/day-entries';
 import { StartingBalanceHint } from '@/components/starting-balance-hint';
 import { Card, Icon, RoundButton, Text, TypeChip, tabular } from '@/components/ui';
+import { SwipePager } from '@/components/swipe-pager';
 import { Spacing } from '@/constants/theme';
 import { useDays, useMoney, useToday } from '@/hooks/use-ledger';
 import { useRangeColor, useTheme } from '@/hooks/use-theme';
@@ -62,7 +63,11 @@ export default function BalancesScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.body}>
-        <View style={styles.strip}>
+        <SwipePager
+          page={week[0].date}
+          onPrevious={() => setSelected(addDays(selected, -7))}
+          onNext={() => setSelected(addDays(selected, 7))}
+          style={styles.strip}>
           <RoundButton icon="back" label="Previous week" onPress={() => setSelected(addDays(selected, -7))} />
           {week.map((d) => {
             const on = d.date === selected;
@@ -83,31 +88,36 @@ export default function BalancesScreen() {
             );
           })}
           <RoundButton icon="forward" label="Next week" onPress={() => setSelected(addDays(selected, 7))} />
-        </View>
+        </SwipePager>
 
         <StartingBalanceHint />
 
-        <Card style={{ padding: 16, gap: 12 }}>
-          <View style={styles.dayHead}>
-            <View style={{ flex: 1 }}>
-              <Text variant="small" color="textSecondary" style={{ fontSize: 13 }}>
-                {dayLabel(selected)} · balance
-              </Text>
-              <Text variant="big" color={day.balance < 0 ? theme.negative : theme.text} style={{ marginTop: 4 }}>
-                {money(day.balance)}
-              </Text>
+        <SwipePager
+          page={selected}
+          onPrevious={() => setSelected(addDays(selected, -1))}
+          onNext={() => setSelected(addDays(selected, 1))}>
+          <Card style={{ padding: 16, gap: 12 }}>
+            <View style={styles.dayHead}>
+              <View style={{ flex: 1 }}>
+                <Text variant="small" color="textSecondary" style={{ fontSize: 13 }}>
+                  {dayLabel(selected)} · balance
+                </Text>
+                <Text variant="big" color={day.balance < 0 ? theme.negative : theme.text} style={{ marginTop: 4 }}>
+                  {money(day.balance)}
+                </Text>
+              </View>
+              <Pressable
+                onPress={() => router.push({ pathname: '/entry', params: { date: selected } })}
+                accessibilityLabel={`Add entry to ${shortDayLabel(selected)}`}
+                style={[styles.addDay, { backgroundColor: theme.accentSoft }]}>
+                <Icon name="add" size={22} color={theme.accent} />
+              </Pressable>
             </View>
-            <Pressable
-              onPress={() => router.push({ pathname: '/entry', params: { date: selected } })}
-              accessibilityLabel={`Add entry to ${shortDayLabel(selected)}`}
-              style={[styles.addDay, { backgroundColor: theme.accentSoft }]}>
-              <Icon name="add" size={22} color={theme.accent} />
-            </Pressable>
-          </View>
-          <View style={{ marginHorizontal: -16, marginBottom: -16 }}>
-            <DayEntries day={day} />
-          </View>
-        </Card>
+            <View style={{ marginHorizontal: -16, marginBottom: -16 }}>
+              <DayEntries day={day} />
+            </View>
+          </Card>
+        </SwipePager>
 
         {upcoming.length > 0 && (
           <>

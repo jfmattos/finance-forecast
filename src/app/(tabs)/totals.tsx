@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Card, IconChip, RoundButton, Text, TypeChip, type IconName } from '@/components/ui';
+import { SwipePager } from '@/components/swipe-pager';
 import { AmberColors, RangeColors, Spacing } from '@/constants/theme';
 import { useMoney, useToday } from '@/hooks/use-ledger';
 import { typeColors, useTheme } from '@/hooks/use-theme';
@@ -63,64 +64,66 @@ export default function TotalsScreen() {
         </View>
       </View>
 
-      <ScrollView contentContainerStyle={styles.body}>
-        <View style={styles.grid}>
-          <StatCard
-            onPress={() => open('performance')}
-            background={perfBg}
-            icon={positive ? 'up' : 'down'}
-            chip={[perfChip, perfFg]}
-            title="Performance"
-            titleColor={perfFg}
-            value={money(t.performance)}
-            valueColor={perfFg}
-            caption={positive ? 'money left over' : 'spent more than earned'}
-            captionColor={perfFg}
-          />
-          <StatCard
-            onPress={() => open('saved')}
-            icon="savings"
-            chip={[savings.soft, savings.strong]}
-            title="Saved"
-            value={`${Math.round(t.saved * 100)}%`}
-            caption={t.saved > 0 ? 'of income saved' : 'nothing saved'}
-            bar={[t.saved, savings.strong, savings.soft]}
-          />
-          <StatCard
-            onPress={() => open('costs')}
-            icon="home"
-            chip={[amber[0], amber[1]]}
-            title="Monthly costs"
-            value={money(t.monthlyCosts)}
-            caption={t.income > 0 ? `${Math.round(costShare * 100)}% of income` : 'no income yet'}
-            bar={[costShare, amber[3], amber[2]]}
-          />
-          <StatCard
-            onPress={() => open('average')}
-            icon="cup"
-            chip={[dailyC.soft, dailyC.strong]}
-            title="Daily average"
-            value={money(t.dailyAverage)}
-            caption={`plan: ${money(plan)} a day`}
-            bar={[plan > 0 ? t.dailyAverage / plan : 0, dailyC.strong, dailyC.soft]}
-          />
-        </View>
+      <SwipePager page={year * 12 + month} onPrevious={() => shift(-1)} onNext={() => shift(1)} style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={styles.body}>
+          <View style={styles.grid}>
+            <StatCard
+              onPress={() => open('performance')}
+              background={perfBg}
+              icon={positive ? 'up' : 'down'}
+              chip={[perfChip, perfFg]}
+              title="Performance"
+              titleColor={perfFg}
+              value={money(t.performance)}
+              valueColor={perfFg}
+              caption={positive ? 'money left over' : 'spent more than earned'}
+              captionColor={perfFg}
+            />
+            <StatCard
+              onPress={() => open('saved')}
+              icon="savings"
+              chip={[savings.soft, savings.strong]}
+              title="Saved"
+              value={`${Math.round(t.saved * 100)}%`}
+              caption={t.saved > 0 ? 'of income saved' : 'nothing saved'}
+              bar={[t.saved, savings.strong, savings.soft]}
+            />
+            <StatCard
+              onPress={() => open('costs')}
+              icon="home"
+              chip={[amber[0], amber[1]]}
+              title="Monthly costs"
+              value={money(t.monthlyCosts)}
+              caption={t.income > 0 ? `${Math.round(costShare * 100)}% of income` : 'no income yet'}
+              bar={[costShare, amber[3], amber[2]]}
+            />
+            <StatCard
+              onPress={() => open('average')}
+              icon="cup"
+              chip={[dailyC.soft, dailyC.strong]}
+              title="Daily average"
+              value={money(t.dailyAverage)}
+              caption={`plan: ${money(plan)} a day`}
+              bar={[plan > 0 ? t.dailyAverage / plan : 0, dailyC.strong, dailyC.soft]}
+            />
+          </View>
 
-        <Text variant="section" color="textSecondary" style={{ marginTop: 6, marginLeft: 4 }}>
-          Movements
-        </Text>
-        <Card>
-          {movements.map(([type, label, value, dashed], i) => (
-            <View key={label} style={[styles.move, i > 0 && { borderTopWidth: 1, borderTopColor: theme.subtle }]}>
-              <TypeChip type={type} size={30} dashed={dashed} />
-              <Text variant="body" style={{ flex: 1 }}>
-                {label}
-              </Text>
-              <Text variant="amount">{money(value)}</Text>
-            </View>
-          ))}
-        </Card>
-      </ScrollView>
+          <Text variant="section" color="textSecondary" style={{ marginTop: 6, marginLeft: 4 }}>
+            Movements
+          </Text>
+          <Card>
+            {movements.map(([type, label, value, dashed], i) => (
+              <View key={label} style={[styles.move, i > 0 && { borderTopWidth: 1, borderTopColor: theme.subtle }]}>
+                <TypeChip type={type} size={30} dashed={dashed} />
+                <Text variant="body" style={{ flex: 1 }}>
+                  {label}
+                </Text>
+                <Text variant="amount">{money(value)}</Text>
+              </View>
+            ))}
+          </Card>
+        </ScrollView>
+      </SwipePager>
     </SafeAreaView>
   );
 }
