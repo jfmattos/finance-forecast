@@ -35,6 +35,15 @@
         height: 100%;
         flex: 1;
       }
+      /* Opened from the iPhone home screen, 100% can stop short of the bottom edge;
+         the dynamic viewport height covers the whole screen */
+      @supports (height: 100dvh) {
+        html,
+        body,
+        #root {
+          height: 100dvh;
+        }
+      }
     </style>
   </head>
 

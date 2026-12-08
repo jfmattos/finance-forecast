@@ -18,6 +18,12 @@ export default function RootLayout() {
     if (Platform.OS !== 'web') Appearance.setColorScheme(appearance === 'auto' ? 'unspecified' : appearance);
   }, [appearance]);
 
+  // On the web, the page behind the app shows at the screen edges (under the status bar, past the
+  // bottom of the app), so it takes the theme's background instead of the browser's white
+  useEffect(() => {
+    if (Platform.OS === 'web') document.documentElement.style.backgroundColor = theme.background;
+  }, [theme.background]);
+
   // Uploads and downloads changes in the background; screens keep reading and writing the local stores
   useEffect(() => startSync(), []);
 

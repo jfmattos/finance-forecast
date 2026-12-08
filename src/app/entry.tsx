@@ -101,7 +101,7 @@ export default function EntryScreen() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: theme.background }}>
-      <View style={[styles.header, { paddingTop: Platform.OS === 'android' ? insets.top + 8 : 16 }]}>
+      <View style={[styles.header, { paddingTop: Platform.OS === 'ios' ? 16 : insets.top + 8 }]}>
         <Pressable onPress={close} hitSlop={8} style={styles.headerSide}>
           <Text color="textSecondary" variant="bodyBold">
             Cancel

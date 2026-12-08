@@ -27,7 +27,7 @@ export default function DayPanel() {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.background }}>
-      <View style={[styles.header, { paddingTop: Platform.OS === 'android' ? insets.top + 8 : 16 }]}>
+      <View style={[styles.header, { paddingTop: Platform.OS === 'ios' ? 16 : insets.top + 8 }]}>
         <View style={styles.nav}>
           <RoundButton icon="back" label="Previous day" onPress={() => setDate(addDays(date, -1))} />
           <Text variant="heading" style={{ fontSize: 20, marginHorizontal: 6 }}>
