@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Finance App",
-    "slug": "finance-app",
+    "slug": "finance-forecast",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -32,11 +32,23 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ]
+      ],
+      "expo-sqlite"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "f7d75eb2-10a1-4a75-a490-23bfc16cd794"
+      }
+    },
+    "owner": "jfmattos"
   }
 }
