@@ -68,36 +68,36 @@ describe('daily cost', () => {
 });
 
 describe('balance', () => {
-  it('with no entries, starts today at 0 and takes the daily cost from tomorrow', () => {
+  it('with no entries, starts today at 0 and takes the daily cost from today', () => {
     const days = computeDays([], DAILY, TODAY, '2026-08-05', '2026-08-08');
-    expect(days.map((d) => d.balance)).toEqual([0, 0, -5500, -11000]);
-    expect(days.map((d) => d.forecast)).toEqual([0, 0, 5500, 5500]);
+    expect(days.map((d) => d.balance)).toEqual([0, -5500, -11000, -16500]);
+    expect(days.map((d) => d.forecast)).toEqual([0, 5500, 5500, 5500]);
   });
 
   it('with no entries, counts the coming days of the month in the Totals forecast', () => {
     const t = monthTotals([], DAILY, TODAY, 2026, 8);
-    expect(t.forecastDays).toBe(25);
-    expect(t.monthlyCosts).toBe(25 * 5500);
-    expect(t.performance).toBe(-25 * 5500);
+    expect(t.forecastDays).toBe(26);
+    expect(t.monthlyCosts).toBe(26 * 5500);
+    expect(t.performance).toBe(-26 * 5500);
   });
 
   it('starts at the earliest entry and is 0 before it', () => {
     expect(startingEntry(august)?.description).toBe('Starting balance');
     const days = computeDays(august, DAILY, TODAY, '2026-08-01', '2026-08-12');
     expect(days[4].balance).toBe(0); // Aug 5
-    expect(days[5].balance).toBe(93_284); // Aug 6: today, no daily cost
+    expect(days[5].balance).toBe(93_284 - 5500); // Aug 6: today, with its daily cost
   });
 
-  it('subtracts the daily cost only after today', () => {
-    const days = computeDays(august, DAILY, TODAY, '2026-08-06', '2026-08-12');
-    expect(days[0].forecast).toBe(0);
-    expect(days[1].forecast).toBe(5500);
+  it('subtracts the daily cost from today on, and not on past days', () => {
+    const days = computeDays(august, DAILY, '2026-08-07', '2026-08-06', '2026-08-12');
+    expect(days[0].forecast).toBe(0); // Aug 6 has passed
+    expect(days[1].forecast).toBe(5500); // Aug 7: today
     // 932,84 − 55 − 55 − 255 − 1.050 − 55 − 780,90
     expect(days[6].balance).toBe(-131_806);
   });
 
   it('carries the balance into a later window', () => {
-    const [aug12] = computeDays(august, DAILY, TODAY, '2026-08-12', '2026-08-12');
+    const [aug12] = computeDays(august, DAILY, '2026-08-07', '2026-08-12', '2026-08-12');
     expect(aug12.balance).toBe(-131_806);
   });
 });
@@ -110,13 +110,14 @@ describe('totals cards (August of the reference)', () => {
     expect(t.income).toBe(780_000);
   });
 
-  it('matches the reference numbers', () => {
+  it('matches the reference numbers, plus today’s daily cost', () => {
+    // The reference starts the daily cost tomorrow (25 days, R$ 1.375); this app counts today too
     expect(t.movements.expense).toBe(279_290);
     expect(t.movements.card).toBe(199_900);
-    expect(t.movements.forecast).toBe(137_500);
-    expect(t.forecastDays).toBe(25);
-    expect(t.monthlyCosts).toBe(616_690);
-    expect(t.performance).toBe(163_310);
+    expect(t.movements.forecast).toBe(137_500 + 5500);
+    expect(t.forecastDays).toBe(26);
+    expect(t.monthlyCosts).toBe(616_690 + 5500);
+    expect(t.performance).toBe(163_310 - 5500);
     expect(t.saved).toBe(0);
     expect(t.dailyAverage).toBe(0);
   });

@@ -3,7 +3,7 @@ import { addDays } from './dates';
 import type { Cents, Entry, EntryType, ISODate } from './types';
 
 export type DaySums = Record<EntryType, Cents> & {
-  /** The daily cost still expected on this day: only on days after today */
+  /** The daily cost still expected on this day: today and later days; it's gone once a day has passed */
   forecast: Cents;
 };
 
@@ -40,7 +40,8 @@ export function startingEntry(entries: Entry[]): Entry | null {
 /**
  * The first day the daily cost can apply: the starting balance's date, or today when there are
  * no entries yet, so a new account already sees its daily cost coming off a balance of 0. Either
- * way the daily cost only applies to days after today.
+ * way the daily cost applies from today on: today keeps its estimate until midnight, and past
+ * days count only the daily entries actually made.
  */
 export function forecastStart(entries: Entry[], todayDate: ISODate): ISODate {
   return startingEntry(entries)?.date ?? todayDate;
@@ -48,7 +49,7 @@ export function forecastStart(entries: Entry[], todayDate: ISODate): ISODate {
 
 /** The daily cost that comes off on `date`, or 0 */
 export function forecastOn(date: ISODate, start: ISODate, todayDate: ISODate, monthlyDailyCost: Cents): Cents {
-  return date >= start && date > todayDate ? dailyCostOn(date, monthlyDailyCost) : 0;
+  return date >= start && date >= todayDate ? dailyCostOn(date, monthlyDailyCost) : 0;
 }
 
 export function groupByDate(entries: Entry[]): Map<ISODate, Entry[]> {
