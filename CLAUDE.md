@@ -30,9 +30,10 @@ The project tracks the Expo SDK that the App Store build of Expo Go runs, curren
 
 ## Commands
 
-There is no test suite yet. Verify changes with:
+Verify changes with:
 
 ```bash
+npm test           # unit tests for src/lib (Jest, jest-expo preset)
 npx tsc --noEmit   # typecheck
 npx expo lint      # lint
 npx expo-doctor    # dependency/config checks
@@ -41,7 +42,7 @@ npx expo export    # confirms iOS, Android and web all bundle
 
 After adding or renaming a route, start `npx expo start` once before running `tsc`: typed routes are generated into `.expo/types/router.d.ts` by the dev server.
 
-`npm run reset-project` is the template's script that moves the starter screens into `app-example/`. Ask before running it.
+The template's starter screens were moved to `example/` (gitignored, excluded from `tsconfig.json`); the `reset-project` script is gone.
 
 ## Environment
 
