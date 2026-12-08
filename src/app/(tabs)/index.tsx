@@ -125,10 +125,10 @@ function TableView({ months, byDate, todayDate }: { months: Month[]; byDate: Map
   const [rowHeight, setRowHeight] = useState(26);
   const fit = (height: number) => {
     const chrome = styles.list.paddingBottom + 2 * TABLE_PADDING + styles.tableHead.height + styles.tableHead.marginBottom;
-    setRowHeight(Math.max(17, Math.min(26, Math.floor((height - chrome) / 31))));
+    setRowHeight(Math.max(18, Math.min(28, (height - chrome) / 31)));
   };
   const box = { height: rowHeight, justifyContent: 'center' as const };
-  const fontSize = rowHeight < 21 ? 11 : 12;
+  const fontSize = rowHeight < 20 ? 12 : 13;
 
   return (
     <ScrollView contentContainerStyle={styles.list} onLayout={(e) => fit(e.nativeEvent.layout.height)}>
@@ -165,7 +165,7 @@ function TableView({ months, byDate, todayDate }: { months: Month[]; byDate: Map
                     <View key={i} style={box}>
                       <Pressable
                         onPress={() => openDay(date)}
-                        style={[styles.tableCell, { height: rowHeight - 3, backgroundColor: bg }, date === todayDate && { borderWidth: 2, borderColor: theme.text }]}>
+                        style={[styles.tableCell, { height: rowHeight - 2, backgroundColor: bg }, date === todayDate && { borderWidth: 2, borderColor: theme.text }]}>
                         <Text style={[{ fontSize, fontWeight: '700', color: fg }, tabular]}>{formatShort(balance)}</Text>
                       </Pressable>
                     </View>
@@ -184,11 +184,11 @@ const TABLE_PADDING = 10;
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: Spacing.four, paddingTop: 12, paddingBottom: 8 },
-  list: { paddingHorizontal: Spacing.four, paddingBottom: 24, gap: 14 },
+  list: { paddingHorizontal: Spacing.four, paddingBottom: 12, gap: 14 },
   monthHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 },
   weekRow: { flexDirection: 'row', gap: 3 },
   weekday: { flex: 1, textAlign: 'center', fontSize: 10 },
   cell: { flex: 1, height: 42, borderRadius: 8, paddingHorizontal: 4, paddingVertical: 3, justifyContent: 'space-between' },
-  tableHead: { height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-  tableCell: { borderRadius: 7, alignItems: 'flex-end', justifyContent: 'center', paddingHorizontal: 8 },
+  tableHead: { height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },
+  tableCell: { borderRadius: 6, alignItems: 'flex-end', justifyContent: 'center', paddingHorizontal: 8 },
 });
