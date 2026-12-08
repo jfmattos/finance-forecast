@@ -10,6 +10,11 @@ const store = createPersistentStore<ExpectedExpense[]>('expected', [], (raw) =>
   Array.isArray(raw) ? (raw as ExpectedExpense[]) : [],
 );
 
+export const getExpected = store.get;
+export const subscribeExpected = store.subscribe;
+/** For sync: replaces the whole list at once */
+export const replaceExpected = store.set;
+
 export function useExpected() {
   return store.useValue();
 }

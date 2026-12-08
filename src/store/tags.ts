@@ -5,6 +5,11 @@ const store = createPersistentStore<string[]>('tags', [], (raw) =>
   Array.isArray(raw) ? (raw as string[]) : [],
 );
 
+export const getTags = store.get;
+export const subscribeTags = store.subscribe;
+/** For sync: replaces every tag at once */
+export const replaceTags = store.set;
+
 export function useTags() {
   return store.useValue();
 }

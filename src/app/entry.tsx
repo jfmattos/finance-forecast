@@ -174,6 +174,7 @@ export default function EntryScreen() {
             value={description}
             onChangeText={setDescription}
             placeholder="e.g. Phone plan"
+            maxLength={200}
             placeholderTextColor={theme.textMuted}
             style={[styles.input, { backgroundColor: theme.card, color: theme.text }]}
           />
@@ -267,6 +268,7 @@ export default function EntryScreen() {
                 autoFocus
                 autoCapitalize="none"
                 placeholder="new tag"
+                maxLength={40}
                 placeholderTextColor={theme.textMuted}
                 style={[styles.tag, { backgroundColor: theme.card, color: theme.text, minWidth: 100 }]}
               />

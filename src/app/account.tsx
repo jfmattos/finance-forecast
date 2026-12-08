@@ -7,6 +7,8 @@ import { useTheme } from '@/hooks/use-theme';
 import { changePassword, MIN_PASSWORD_LENGTH, signOut } from '@/lib/account';
 import { confirmAction } from '@/lib/confirm';
 import { useAuth } from '@/store/auth';
+import { usePendingCount } from '@/sync/outbox';
+import { useSyncStatus } from '@/sync/sync';
 
 /** Who is signed in, a new password, and signing out */
 export default function AccountScreen() {
@@ -15,6 +17,16 @@ export default function AccountScreen() {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ text: string; ok: boolean } | null>(null);
+  const pending = usePendingCount();
+  const sync = useSyncStatus();
+  const waiting = `${pending} ${pending === 1 ? 'change' : 'changes'}`;
+  const syncText = sync.syncing
+    ? 'Syncing…'
+    : pending > 0
+      ? `${waiting} waiting to sync${sync.error ? ` · ${sync.error}` : ''}`
+      : sync.lastSyncedAt
+        ? 'Everything is synced'
+        : sync.error ?? 'Not synced yet';
 
   async function savePassword() {
     if (!password || busy) return;
@@ -40,6 +52,16 @@ export default function AccountScreen() {
           <Text variant="bodyBold" numberOfLines={1}>
             {email}
           </Text>
+        </View>
+      </Card>
+
+      <Card style={styles.who}>
+        <IconChip name="cloud" soft={theme.subtle} strong={pending > 0 || sync.error ? theme.textSecondary : theme.accent} />
+        <View style={{ flex: 1 }}>
+          <Text variant="smallBold" color="textSecondary">
+            Sync
+          </Text>
+          <Text variant="bodyBold">{syncText}</Text>
         </View>
       </Card>
 
@@ -72,7 +94,16 @@ export default function AccountScreen() {
       <Button
         label="Sign out"
         kind="danger"
-        onPress={() => confirmAction('Sign out?', 'You can sign back in at any time with your email and password.', 'Sign out', signOut)}
+        onPress={() =>
+          confirmAction(
+            'Sign out?',
+            pending > 0
+              ? `${waiting} haven't reached your account yet and will be lost. Connect to the internet and wait for them to sync first.`
+              : 'Your data stays in your account and comes back when you sign in again.',
+            'Sign out',
+            signOut,
+          )
+        }
       />
     </ScrollView>
   );

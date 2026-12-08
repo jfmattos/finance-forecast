@@ -32,6 +32,10 @@ const store = createPersistentStore<Settings>('settings', DEFAULTS, (raw) => ({
 }));
 
 export const getSettings = store.get;
+export const subscribeSettings = store.subscribe;
+/** For sync: replaces the settings at once */
+export const replaceSettings = store.set;
+export const DEFAULT_SETTINGS = DEFAULTS;
 
 export function useSettings() {
   return store.useValue();

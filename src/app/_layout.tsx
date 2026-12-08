@@ -6,6 +6,7 @@ import { Appearance, Platform } from 'react-native';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/store/auth';
 import { useSettings } from '@/store/settings';
+import { startSync } from '@/sync/sync';
 
 export default function RootLayout() {
   const theme = useTheme();
@@ -16,6 +17,9 @@ export default function RootLayout() {
     // Makes native parts (sheets, alerts, the keyboard) follow the Appearance setting too
     if (Platform.OS !== 'web') Appearance.setColorScheme(appearance === 'auto' ? 'unspecified' : appearance);
   }, [appearance]);
+
+  // Uploads and downloads changes in the background; screens keep reading and writing the local stores
+  useEffect(() => startSync(), []);
 
   const base = theme.scheme === 'dark' ? DarkTheme : DefaultTheme;
   const navTheme = {

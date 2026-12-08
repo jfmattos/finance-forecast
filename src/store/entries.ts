@@ -10,6 +10,9 @@ const store = createPersistentStore<Entry[]>('entries', [], (raw) =>
 );
 
 export const getEntries = store.get;
+export const subscribeEntries = store.subscribe;
+/** For sync: replaces every entry at once */
+export const replaceEntries = store.set;
 
 export function useEntries() {
   return store.useValue();

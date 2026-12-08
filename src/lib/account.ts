@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase';
+import { clearLocalData } from '@/sync/sync';
 
 /** Supabase accepts 6; the app asks for a little more */
 export const MIN_PASSWORD_LENGTH = 8;
@@ -61,9 +62,10 @@ export async function changePassword(password: string): Result {
 }
 
 /**
- * Signs out of this device only. The session is removed locally before the server is told,
- * so it works offline.
+ * Signs out of this device only, and removes the account's data from it (it stays in the
+ * account). The session is removed locally before the server is told, so it works offline.
  */
 export async function signOut() {
   await supabase.auth.signOut({ scope: 'local' });
+  clearLocalData();
 }

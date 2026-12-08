@@ -103,6 +103,7 @@ function Editor({ item, onDone }: { item: ExpectedExpense | null; onDone: () => 
         value={name}
         onChangeText={setName}
         placeholder="Name, e.g. Groceries"
+        maxLength={100}
         placeholderTextColor={theme.textMuted}
         autoFocus={!item}
         style={[styles.input, { backgroundColor: theme.background, color: theme.text }]}

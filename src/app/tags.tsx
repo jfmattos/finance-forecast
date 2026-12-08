@@ -47,6 +47,7 @@ export default function TagsScreen() {
             autoFocus
             autoCapitalize="none"
             placeholder="Tag name"
+            maxLength={40}
             placeholderTextColor={theme.textMuted}
             style={[styles.input, { backgroundColor: theme.background, color: theme.text }]}
           />
