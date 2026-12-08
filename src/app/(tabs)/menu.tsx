@@ -46,6 +46,7 @@ export default function MenuScreen() {
             <Row href="/daily-cost" icon="cup" chip={[dailyC.soft, dailyC.strong]} title="Daily cost" value={money(daily, { whole: true })} first />
             <Row href="/savings" icon="savings" chip={[savingsC.soft, savingsC.strong]} title="Savings" value={money(saved, { whole: true })} />
             <Row href="/tags" icon="tag" chip={[theme.subtle, theme.text]} title="Tags" value={String(tags.length)} />
+            <Row href="/entries" icon="list" chip={[theme.accentSoft, theme.accent]} title="Entries" value={String(entries.length)} />
           </Card>
         </View>
 

@@ -52,7 +52,7 @@ export function DayEntries({ day }: { day: Day }) {
   );
 }
 
-function EntryRow({ entry, first, starting, repeats }: { entry: Entry; first: boolean; starting: boolean; repeats: boolean }) {
+export function EntryRow({ entry, first, starting, repeats }: { entry: Entry; first: boolean; starting: boolean; repeats: boolean }) {
   const theme = useTheme();
   const money = useMoney();
   const c = typeColors(entry.type, theme.scheme);

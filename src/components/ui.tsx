@@ -70,6 +70,8 @@ const ICONS = {
   up: ['chart.line.uptrend.xyaxis', 'trending_up'],
   check: ['checkmark', 'check'],
   repeat: ['arrow.clockwise', 'autorenew'],
+  search: ['magnifyingglass', 'search'],
+  expand: ['chevron.down', 'expand_more'],
 } as const;
 
 export type IconName = keyof typeof ICONS;

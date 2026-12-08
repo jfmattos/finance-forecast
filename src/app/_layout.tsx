@@ -49,6 +49,7 @@ export default function RootLayout() {
             <Stack.Screen name="daily-cost" options={{ title: 'Daily cost', headerBackTitle: 'Menu' }} />
             <Stack.Screen name="savings" options={{ title: 'Savings', headerBackTitle: 'Menu' }} />
             <Stack.Screen name="tags" options={{ title: 'Tags', headerBackTitle: 'Menu' }} />
+            <Stack.Screen name="entries" options={{ title: 'Entries', headerBackTitle: 'Menu' }} />
             <Stack.Screen name="currency" options={{ title: 'Currency', headerBackTitle: 'Menu' }} />
             <Stack.Screen name="balance-range" options={{ title: 'Balance range', headerBackTitle: 'Menu' }} />
             <Stack.Screen name="appearance" options={{ title: 'Appearance', headerBackTitle: 'Menu' }} />

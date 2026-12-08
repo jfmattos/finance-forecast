@@ -3,6 +3,7 @@ import { computeDays, startingEntry } from '../balance';
 import { dailyCostOn } from '../daily-cost';
 import { addMonths, daysInMonth, makeDate } from '../dates';
 import { CURRENCIES, formatMoney, formatShort, parseMoney } from '../money';
+import { EMPTY_FILTER, filterEntries, summarize } from '../filter';
 import { monthTotals } from '../totals';
 import type { Entry, EntryType } from '../types';
 
@@ -160,5 +161,39 @@ describe('money', () => {
     expect(parseMoney('169,9')).toBe(16_990);
     expect(parseMoney('50')).toBe(5000);
     expect(parseMoney('')).toBeNull();
+  });
+});
+
+describe('entry filter', () => {
+  const tagged = (date: string, type: EntryType, reais: number, description: string, tags: string[]) => ({
+    ...entry(date, type, reais, description),
+    tags,
+  });
+  const list = [
+    tagged('2026-12-10', 'card', 320, 'Supermarket', ['nu', 'mercado']),
+    tagged('2026-12-03', 'expense', 212.3, 'Electricity', ['c6']),
+    tagged('2026-12-05', 'expense', 55.9, 'Café', ['nu']),
+    tagged('2026-12-14', 'expense', 428.4, 'Market', ['mercado']),
+    tagged('2026-12-30', 'income', 1000, 'Refund', ['nu']),
+    tagged('2027-01-04', 'card', 99, 'Gym', ['c6']),
+  ];
+  const descriptions = (f: Partial<typeof EMPTY_FILTER>) => filterEntries(list, { ...EMPTY_FILTER, ...f }).map((e) => e.description);
+
+  it('matches any or all of the picked tags, oldest first', () => {
+    expect(descriptions({ tags: ['nu', 'c6'] })).toEqual(['Electricity', 'Café', 'Supermarket', 'Refund', 'Gym']);
+    expect(descriptions({ tags: ['nu', 'mercado'], match: 'all' })).toEqual(['Supermarket']);
+  });
+
+  it('narrows by type, month and description', () => {
+    expect(descriptions({ tags: ['c6'], month: '2026-12' })).toEqual(['Electricity']);
+    expect(descriptions({ types: ['card'] })).toEqual(['Supermarket', 'Gym']);
+    expect(descriptions({ query: ' cafe ' })).toEqual(['Café']);
+    expect(descriptions({})).toHaveLength(list.length);
+  });
+
+  it('sums with each type\'s sign', () => {
+    const { total, byType } = summarize(filterEntries(list, { ...EMPTY_FILTER, tags: ['nu'], month: '2026-12' }));
+    expect(total).toBe(100_000 - 32_000 - 5590);
+    expect(byType).toEqual({ card: 32_000, expense: 5590, income: 100_000 });
   });
 });
