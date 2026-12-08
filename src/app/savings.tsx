@@ -36,7 +36,11 @@ export default function SavingsScreen() {
   const isFuture = (m: number) => year > today.year || (year === today.year && m > today.month);
 
   return (
-    <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      style={{ backgroundColor: theme.background }}
+      contentContainerStyle={styles.body}
+      keyboardShouldPersistTaps="handled">
       <Card style={{ padding: 16, gap: 12 }}>
         <View style={styles.between}>
           <View style={styles.row}>

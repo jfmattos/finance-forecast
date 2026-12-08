@@ -11,7 +11,10 @@ export default function CurrencyScreen() {
   const { currency } = useSettings();
 
   return (
-    <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={styles.body}>
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      style={{ backgroundColor: theme.background }}
+      contentContainerStyle={styles.body}>
       <Card>
         {CURRENCIES.map((c, i) => {
           const on = c.code === currency;

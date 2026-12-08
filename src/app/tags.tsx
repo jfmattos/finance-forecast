@@ -33,7 +33,11 @@ export default function TagsScreen() {
   const count = (tag: string) => entries.filter((e) => e.tags.includes(tag)).length;
 
   return (
-    <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      style={{ backgroundColor: theme.background }}
+      contentContainerStyle={styles.body}
+      keyboardShouldPersistTaps="handled">
       {editing !== null && (
         <Card style={{ padding: 14, gap: 10 }}>
           <TextInput

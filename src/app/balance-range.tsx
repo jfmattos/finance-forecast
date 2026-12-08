@@ -28,7 +28,11 @@ export default function BalanceRangeScreen() {
   };
 
   return (
-    <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      style={{ backgroundColor: theme.background }}
+      contentContainerStyle={styles.body}
+      keyboardShouldPersistTaps="handled">
       <View style={[styles.note, { backgroundColor: theme.accentSoft }]}>
         <Text variant="small" color="accentText" style={{ lineHeight: 18 }}>
           Each color starts at the amount you set and goes up to where the color above begins. Amounts are in {currency.code}.

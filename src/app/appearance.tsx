@@ -16,7 +16,10 @@ export default function AppearanceScreen() {
   const { appearance } = useSettings();
 
   return (
-    <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={styles.body}>
+    <ScrollView
+      contentInsetAdjustmentBehavior="automatic"
+      style={{ backgroundColor: theme.background }}
+      contentContainerStyle={styles.body}>
       <Card>
         {OPTIONS.map((o, i) => (
           <PressableRow

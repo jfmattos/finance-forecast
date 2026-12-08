@@ -26,7 +26,11 @@ export default function DailyCostScreen() {
 
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-      <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        style={{ backgroundColor: theme.background }}
+        contentContainerStyle={styles.body}
+        keyboardShouldPersistTaps="handled">
         <Card style={{ padding: 16, gap: 12 }}>
           <View style={styles.row}>
             <IconChip name="cup" soft={c.soft} strong={c.strong} />

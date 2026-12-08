@@ -59,7 +59,10 @@ export default function YearScreen() {
   return (
     <>
       <Stack.Screen options={{ title: TITLES[card] }} />
-      <ScrollView style={{ backgroundColor: theme.background }} contentContainerStyle={styles.body}>
+      <ScrollView
+        contentInsetAdjustmentBehavior="automatic"
+        style={{ backgroundColor: theme.background }}
+        contentContainerStyle={styles.body}>
         <Card style={{ padding: 16, gap: 10 }}>
           <View style={styles.yearRow}>
             <Text variant="smallBold" color="textSecondary">
