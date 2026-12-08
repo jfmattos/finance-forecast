@@ -96,6 +96,17 @@ describe('balance', () => {
     expect(days[6].balance).toBe(-131_806);
   });
 
+  it('replaces today’s estimate with the daily entries made today', () => {
+    const spent = [...august, entry('2026-08-07', 'daily', 30), entry('2026-08-07', 'daily', 50)];
+    const [aug7, aug8] = computeDays(spent, DAILY, '2026-08-07', '2026-08-07', '2026-08-08');
+    expect(aug7.daily).toBe(8000);
+    expect(aug7.forecast).toBe(0);
+    expect(aug8.forecast).toBe(5500);
+    const t = monthTotals(spent, DAILY, '2026-08-07', 2026, 8);
+    expect(t.forecastDays).toBe(24); // Aug 8–31: Aug 7 has real spending
+    expect(t.movements.daily).toBe(8000);
+  });
+
   it('carries the balance into a later window', () => {
     const [aug12] = computeDays(august, DAILY, '2026-08-07', '2026-08-12', '2026-08-12');
     expect(aug12.balance).toBe(-131_806);

@@ -35,12 +35,19 @@ export function monthTotals(
   const starting = startingEntry(entries);
 
   const movements = emptySums();
-  for (const e of entries) if (e.date >= first && e.date <= last) movements[e.type] += e.amount;
+  /** Daily entries by date: a day with any has no estimate */
+  const spentDaily = new Map<ISODate, Cents>();
+  for (const e of entries) {
+    if (e.date < first || e.date > last) continue;
+    movements[e.type] += e.amount;
+    if (e.type === 'daily') spentDaily.set(e.date, (spentDaily.get(e.date) ?? 0) + e.amount);
+  }
 
   const start = forecastStart(entries, todayDate);
   let forecastDays = 0;
   for (let day = 1; day <= length; day++) {
-    const forecast = forecastOn(makeDate(year, month, day), start, todayDate, monthlyDailyCost);
+    const date = makeDate(year, month, day);
+    const forecast = forecastOn(date, start, todayDate, monthlyDailyCost, spentDaily.get(date) ?? 0);
     if (forecast > 0) {
       movements.forecast += forecast;
       forecastDays++;

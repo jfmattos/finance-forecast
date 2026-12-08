@@ -3,7 +3,10 @@ import { addDays } from './dates';
 import type { Cents, Entry, EntryType, ISODate } from './types';
 
 export type DaySums = Record<EntryType, Cents> & {
-  /** The daily cost still expected on this day: today and later days; it's gone once a day has passed */
+  /**
+   * The daily cost expected on this day: today and later days, until a daily entry is made that
+   * day (what was really spent replaces the estimate). It's gone once a day has passed.
+   */
   forecast: Cents;
 };
 
@@ -47,9 +50,12 @@ export function forecastStart(entries: Entry[], todayDate: ISODate): ISODate {
   return startingEntry(entries)?.date ?? todayDate;
 }
 
-/** The daily cost that comes off on `date`, or 0 */
-export function forecastOn(date: ISODate, start: ISODate, todayDate: ISODate, monthlyDailyCost: Cents): Cents {
-  return date >= start && date >= todayDate ? dailyCostOn(date, monthlyDailyCost) : 0;
+/**
+ * The daily cost that comes off on `date`, or 0. `spentDaily` is the day's daily entries: once
+ * there is any, what was really spent replaces the estimate.
+ */
+export function forecastOn(date: ISODate, start: ISODate, todayDate: ISODate, monthlyDailyCost: Cents, spentDaily: Cents): Cents {
+  return date >= start && date >= todayDate && spentDaily === 0 ? dailyCostOn(date, monthlyDailyCost) : 0;
 }
 
 export function groupByDate(entries: Entry[]): Map<ISODate, Entry[]> {
@@ -88,7 +94,7 @@ export function computeDays(
   for (let date = first; date <= to; date = addDays(date, 1)) {
     const sums = emptySums();
     for (const e of byDate.get(date) ?? []) sums[e.type] += e.amount;
-    sums.forecast = forecastOn(date, start, todayDate, monthlyDailyCost);
+    sums.forecast = forecastOn(date, start, todayDate, monthlyDailyCost, sums.daily);
 
     balance += sums.income - sums.expense - sums.daily - sums.savings - sums.card - sums.forecast;
     if (date >= from) days.push({ date, ...sums, balance });
