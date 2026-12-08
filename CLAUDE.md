@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Finance App (working name; the owner will pick a brand name later, so the display name in `app.json` is temporary): an Expo app (iOS, Android, web from one codebase) that projects a person's balance day by day, up to a year ahead, from their income, expenses, daily spending allowance and savings. Each person has their own account (login). The product requirements and the decisions made so far are in [docs/product-spec.md](docs/product-spec.md); read it before planning a feature.
 
-Status: the **local prototype** (no login, data on the device) is done and approved on the iPhone. Next: required email + password login and sync to a Supabase project of its own; everything syncs, settings included (decided 2026-12-08). The schema is in `supabase/migrations/`. The screen design and the architecture below were agreed with the owner on 2026-12-08; the design direction is recorded in the spec ("Design direction").
+Status: the **local prototype** (no login, data on the device) is done and approved on the iPhone. Next: required email + password login and sync to a Supabase project of its own; everything syncs, settings included (decided 2026-12-08). The schema is in `supabase/migrations/`. Confirm email is off in Supabase by the owner's decision, so creating an account signs in at once. `supabase/config.jsonc` mirrors the remote project: run `npx supabase config diff` before any `config push`. The screen design and the architecture below were agreed with the owner on 2026-12-08; the design direction is recorded in the spec ("Design direction").
 
 ## Architecture (agreed)
 
