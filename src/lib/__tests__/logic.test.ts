@@ -68,6 +68,19 @@ describe('daily cost', () => {
 });
 
 describe('balance', () => {
+  it('with no entries, starts today at 0 and takes the daily cost from tomorrow', () => {
+    const days = computeDays([], DAILY, TODAY, '2026-08-05', '2026-08-08');
+    expect(days.map((d) => d.balance)).toEqual([0, 0, -5500, -11000]);
+    expect(days.map((d) => d.forecast)).toEqual([0, 0, 5500, 5500]);
+  });
+
+  it('with no entries, counts the coming days of the month in the Totals forecast', () => {
+    const t = monthTotals([], DAILY, TODAY, 2026, 8);
+    expect(t.forecastDays).toBe(25);
+    expect(t.monthlyCosts).toBe(25 * 5500);
+    expect(t.performance).toBe(-25 * 5500);
+  });
+
   it('starts at the earliest entry and is 0 before it', () => {
     expect(startingEntry(august)?.description).toBe('Starting balance');
     const days = computeDays(august, DAILY, TODAY, '2026-08-01', '2026-08-12');

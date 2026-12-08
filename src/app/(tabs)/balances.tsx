@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DayEntries } from '@/components/day-entries';
+import { StartingBalanceHint } from '@/components/starting-balance-hint';
 import { Card, Icon, RoundButton, Text, TypeChip, tabular } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useDays, useMoney, useToday } from '@/hooks/use-ledger';
@@ -83,6 +84,8 @@ export default function BalancesScreen() {
           })}
           <RoundButton icon="forward" label="Next week" onPress={() => setSelected(addDays(selected, 7))} />
         </View>
+
+        <StartingBalanceHint />
 
         <Card style={{ padding: 16, gap: 12 }}>
           <View style={styles.dayHead}>

@@ -1,5 +1,4 @@
-import { emptySums, startingEntry, type DaySums } from './balance';
-import { dailyCostOn } from './daily-cost';
+import { emptySums, forecastOn, forecastStart, startingEntry, type DaySums } from './balance';
 import { daysInMonth, makeDate, parts } from './dates';
 import type { Cents, Entry, ISODate } from './types';
 
@@ -38,11 +37,12 @@ export function monthTotals(
   const movements = emptySums();
   for (const e of entries) if (e.date >= first && e.date <= last) movements[e.type] += e.amount;
 
+  const start = forecastStart(entries, todayDate);
   let forecastDays = 0;
   for (let day = 1; day <= length; day++) {
-    const date = makeDate(year, month, day);
-    if (starting && date >= starting.date && date > todayDate) {
-      movements.forecast += dailyCostOn(date, monthlyDailyCost);
+    const forecast = forecastOn(makeDate(year, month, day), start, todayDate, monthlyDailyCost);
+    if (forecast > 0) {
+      movements.forecast += forecast;
       forecastDays++;
     }
   }

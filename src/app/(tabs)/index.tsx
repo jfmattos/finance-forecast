@@ -4,6 +4,7 @@ import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { monthCells, weeks, WEEKDAYS } from '@/components/month-grid';
+import { StartingBalanceHint } from '@/components/starting-balance-hint';
 import { Card, Segmented, Text, tabular } from '@/components/ui';
 import { Spacing } from '@/constants/theme';
 import { useDays, useMoney, useToday } from '@/hooks/use-ledger';
@@ -47,6 +48,7 @@ export default function ForecastScreen() {
           style={{ width: 176 }}
         />
       </View>
+      <StartingBalanceHint style={{ marginHorizontal: Spacing.four, marginBottom: 12 }} />
       {view === 'calendar' ? <CalendarView {...horizon} /> : <TableView {...horizon} />}
     </SafeAreaView>
   );

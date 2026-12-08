@@ -37,6 +37,20 @@ export function startingEntry(entries: Entry[]): Entry | null {
   return first;
 }
 
+/**
+ * The first day the daily cost can apply: the starting balance's date, or today when there are
+ * no entries yet, so a new account already sees its daily cost coming off a balance of 0. Either
+ * way the daily cost only applies to days after today.
+ */
+export function forecastStart(entries: Entry[], todayDate: ISODate): ISODate {
+  return startingEntry(entries)?.date ?? todayDate;
+}
+
+/** The daily cost that comes off on `date`, or 0 */
+export function forecastOn(date: ISODate, start: ISODate, todayDate: ISODate, monthlyDailyCost: Cents): Cents {
+  return date >= start && date > todayDate ? dailyCostOn(date, monthlyDailyCost) : 0;
+}
+
 export function groupByDate(entries: Entry[]): Map<ISODate, Entry[]> {
   const map = new Map<ISODate, Entry[]>();
   for (const e of [...entries].sort(compareEntries)) {
@@ -63,17 +77,17 @@ export function computeDays(
   from: ISODate,
   to: ISODate,
 ): Day[] {
-  const start = startingEntry(entries)?.date ?? null;
+  const start = forecastStart(entries, todayDate);
   const byDate = groupByDate(entries);
   const days: Day[] = [];
   let balance = 0;
 
-  // The balance carries over from the starting balance, so begin there when it's earlier
-  const first = start && start < from ? start : from;
+  // The balance carries over from the start, so begin there when it's earlier
+  const first = start < from ? start : from;
   for (let date = first; date <= to; date = addDays(date, 1)) {
     const sums = emptySums();
     for (const e of byDate.get(date) ?? []) sums[e.type] += e.amount;
-    if (start && date >= start && date > todayDate) sums.forecast = dailyCostOn(date, monthlyDailyCost);
+    sums.forecast = forecastOn(date, start, todayDate, monthlyDailyCost);
 
     balance += sums.income - sums.expense - sums.daily - sums.savings - sums.card - sums.forecast;
     if (date >= from) days.push({ date, ...sums, balance });
